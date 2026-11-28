@@ -197,3 +197,50 @@ def test_vercel_entrypoint_and_upload_limit():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.app is app
+
+
+def test_fy_2025_26_new_regime_slabs_and_87a_rebate():
+    profile = FinancialProfileInput(
+        financial_year="2025-26",
+        assessment_year="2026-27",
+        income=IncomeDetails(gross_salary=1_275_000),
+    )
+    result = compare_regimes(profile)
+    assert result.new_regime.taxable_income == 1_200_000
+    assert result.new_regime.slab_tax == 80_000
+    assert result.new_regime.rebate_87a == 60_000
+    assert result.new_regime.total_tax_liability == 20_800
+
+
+def test_fy_2025_26_new_regime_marginal_relief_above_12_lakh():
+    profile = FinancialProfileInput(
+        financial_year="2025-26",
+        assessment_year="2026-27",
+        income=IncomeDetails(gross_salary=1_300_000),
+    )
+    result = compare_regimes(profile)
+    assert result.new_regime.taxable_income == 1_225_000
+    assert result.new_regime.slab_tax == 62_500
+    assert result.new_regime.rebate_87a == 37_500
+    assert result.new_regime.total_tax_liability == 26_000
+
+
+def test_non_resident_does_not_receive_section_87a_rebate():
+    profile = FinancialProfileInput(
+        is_resident_individual=False,
+        income=IncomeDetails(gross_salary=775_000),
+    )
+    result = compare_regimes(profile)
+    assert result.new_regime.taxable_income == 700_000
+    assert result.new_regime.rebate_87a == 0
+    assert result.new_regime.total_tax_liability > 0
+
+
+def test_fy_assessment_year_mismatch_is_rejected():
+    profile = FinancialProfileInput(
+        financial_year="2025-26",
+        assessment_year="2025-26",
+        income=IncomeDetails(gross_salary=1_000_000),
+    )
+    with pytest.raises(ValueError, match="must map to AY 2026-27"):
+        compare_regimes(profile)
