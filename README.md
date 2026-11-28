@@ -8,9 +8,10 @@ TaxVoice AI is a voice-first, AI-powered Indian Income Tax preparation platform 
 
 ## Features
 
-- **Voice-First Tax Assistant**: Conversational guidance on regime selection, Section 10(13A) HRA exemption, Chapter VI-A deductions (`80C`, `80D`, `80CCD(1B)`), and TDS refunds.
+- **Voice-First Tax Assistant**: Browser `SpeechRecognition` + `SpeechSynthesis` where supported, with a standard text input fallback (compatible with Wispr Flow dictation), financial entity extraction, follow-up questions, and explicit user confirmation before saving.
+- **Document Intelligence (Form 16 PDF)**: Multipart `.pdf` upload (max 5 MB) with PyMuPDF (`pymupdf`) text extraction, optional OCR fallback disclosure, temporary file cleanup, and a validation/correction UI.
 - **Deterministic Tax Engine (FY 2024-25)**: Accurate slab-by-slab calculations for both New Regime (₹75,000 standard deduction, ₹7L 87A rebate) and Old Regime (₹50,000 standard deduction, HRA, Chapter VI-A caps, age-bracket exemptions, 4% Health & Education Cess).
-- **8-Screen Fintech UI**: Landing Page, User Dashboard, Voice Assistant, Document Center, Financial Profile, Tax Analysis, Tax Report, and Settings.
+- **8-Screen Fintech UI & PDF Export**: Landing Page, User Dashboard, Voice Assistant, Document Center, Financial Profile, Tax Analysis, Tax Report (with downloadable ReportLab PDF via `/api/v1/reports/pdf`), and Settings.
 - **Synthetic Demo Data**: Pre-loaded non-PII fixtures (`data/synthetic/`) for instant local evaluation.
 - **Docker Ready**: Multi-container setup with Nginx-served frontend and FastAPI backend.
 

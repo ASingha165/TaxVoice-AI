@@ -20,9 +20,10 @@ Interactive OpenAPI/Swagger docs are automatically available at `http://localhos
 }
 ```
 
-### 2. Get Synthetic Demo Profile
-- **GET** `/api/v1/profile`
-- **Description**: Returns the synthetic FY 2024-25 taxpayer profile from `data/synthetic/demo_profile_fy2024_25.json`.
+### 2. Get or Update Active Financial Profile
+- **GET** `/api/v1/profile` — Returns the active session taxpayer profile (initialized from `data/synthetic/demo_profile_fy2024_25.json`).
+- **PUT** `/api/v1/profile` — Saves validated profile updates after user confirmation.
+- **POST** `/api/v1/profile/reset` — Resets the session profile and documents to synthetic demo fixtures.
 
 ### 3. Compare Tax Regimes
 - **POST** `/api/v1/tax/compare`

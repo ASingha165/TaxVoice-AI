@@ -1,6 +1,6 @@
 """Pydantic data models for TaxVoice AI API requests and responses."""
 
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -61,6 +61,7 @@ class RegimeComparisonResponse(BaseModel):
     estimated_savings: float
     new_regime: RegimeBreakdown
     old_regime: RegimeBreakdown
+    disclosures: list[str] = Field(default_factory=list)
 
 
 class VoiceQueryRequest(BaseModel):
@@ -71,12 +72,27 @@ class VoiceQueryRequest(BaseModel):
 
 
 class VoiceQueryResponse(BaseModel):
-    """Assistant response with intent metadata and optional calculation snapshot."""
+    """Assistant response with extracted updates, follow-ups, and calculation snapshot."""
 
     intent: str
     reply: str
     mode: Literal["deterministic", "llm"] = "deterministic"
+    requires_confirmation: bool = False
+    extracted_updates: dict[str, Any] = Field(default_factory=dict)
+    follow_up_questions: list[str] = Field(default_factory=list)
     comparison: RegimeComparisonResponse | None = None
+
+
+class DocumentConfirmRequest(BaseModel):
+    """Validated and user-corrected fields from an extracted Form 16 document."""
+
+    issuer: str = Field(min_length=1, max_length=120)
+    gross_salary_inr: float = Field(ge=0)
+    tds_deducted_inr: float = Field(ge=0, default=0)
+    hra_received_inr: float = Field(ge=0, default=0)
+    section_80c_inr: float = Field(ge=0, default=0)
+    section_80d_inr: float = Field(ge=0, default=0)
+    apply_to_profile: bool = True
 
 
 class HealthResponse(BaseModel):

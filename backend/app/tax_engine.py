@@ -10,6 +10,16 @@ NEW_REGIME_STD_DEDUCTION = 75_000.0
 OLD_REGIME_STD_DEDUCTION = 50_000.0
 CESS_RATE = 0.04
 
+SUPPORTED_FY_MAP = {
+    "2024-25": "2025-26",
+    "2025-26": "2026-27",
+}
+
+BASE_DISCLOSURES = [
+    "Supports salaried and interest income (ITR-1 scope) under FY 2024-25 slab rules.",
+    "Capital gains, business/freelance income (ITR-3/4), and surcharge above ₹50,00,000 are not modeled.",
+]
+
 
 def compute_slab_tax(taxable_income: float, slabs: list[tuple[float, float]]) -> float:
     """Compute progressive income tax across ordered (upper_limit, rate) slabs."""
@@ -146,11 +156,20 @@ def compare_regimes(profile: FinancialProfileInput) -> RegimeComparisonResponse:
         recommended = "old"
         savings = round(new_res.total_tax_liability - old_res.total_tax_liability, 2)
 
+    disclosures = list(BASE_DISCLOSURES)
+    if new_res.gross_total_income > 5_000_000 or old_res.gross_total_income > 5_000_000:
+        disclosures.append("Income exceeds ₹50,00,000; surcharge is not included in this estimate.")
+    if profile.financial_year not in SUPPORTED_FY_MAP:
+        disclosures.append(
+            f"FY {profile.financial_year} is outside primary FY 2024-25 rules; using FY 2024-25 baseline slabs."
+        )
+
     return RegimeComparisonResponse(
         financial_year=profile.financial_year,
-        assessment_year=profile.assessment_year,
+        assessment_year=SUPPORTED_FY_MAP.get(profile.financial_year, profile.assessment_year),
         recommended_regime=recommended,
         estimated_savings=savings,
         new_regime=new_res,
         old_regime=old_res,
+        disclosures=disclosures,
     )
