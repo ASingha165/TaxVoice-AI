@@ -1,0 +1,15 @@
+[project]
+name = "taxvoice-ai-backend"
+version = "1.0.0"
+description = "FastAPI backend and Indian Income Tax engine for TaxVoice AI"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+    "pydantic>=2.7.0,<3.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

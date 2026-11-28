@@ -1,0 +1,22 @@
+{
+  "is_synthetic": true,
+  "session_id": "demo-voice-session-01",
+  "turns": [
+    {
+      "speaker": "user",
+      "text": "Which tax regime saves me more money for FY 2024-25?"
+    },
+    {
+      "speaker": "assistant",
+      "text": "Based on your synthetic demo profile (gross salary ₹18,00,000, other income ₹45,000, HRA exemption ₹2,70,000, and Chapter VI-A deductions of ₹2,25,000), the Old Regime results in lower tax liability than the New Regime. Review the full slab breakdown in Tax Analysis."
+    },
+    {
+      "speaker": "user",
+      "text": "How much HRA exemption am I eligible for?"
+    },
+    {
+      "speaker": "assistant",
+      "text": "With a basic salary of ₹9,00,000, metro residence, ₹3,00,000 HRA received, and ₹3,60,000 annual rent paid, your eligible HRA exemption under Section 10(13A) is ₹2,70,000."
+    }
+  ]
+}

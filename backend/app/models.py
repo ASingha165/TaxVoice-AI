@@ -1,0 +1,87 @@
+"""Pydantic data models for TaxVoice AI API requests and responses."""
+
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class IncomeDetails(BaseModel):
+    """Annual income components in INR."""
+
+    gross_salary: float = Field(ge=0, description="Total gross salary in INR")
+    basic_salary: float = Field(ge=0, default=0, description="Basic salary component in INR")
+    hra_received: float = Field(ge=0, default=0, description="HRA received from employer in INR")
+    rent_paid: float = Field(ge=0, default=0, description="Annual house rent paid in INR")
+    is_metro: bool = Field(default=True, description="True if residing in a metro city")
+    other_income: float = Field(ge=0, default=0, description="Interest and other income in INR")
+
+
+class DeductionDetails(BaseModel):
+    """Eligible Chapter VI-A and housing loan deductions in INR."""
+
+    section_80c: float = Field(ge=0, default=0, description="Section 80C investments (cap ₹1,50,000)")
+    section_80d: float = Field(ge=0, default=0, description="Section 80D health insurance")
+    section_80ccd_1b: float = Field(ge=0, default=0, description="NPS contribution under 80CCD(1B) (cap ₹50,000)")
+    home_loan_interest: float = Field(ge=0, default=0, description="Section 24(b) interest (cap ₹2,00,000)")
+
+
+class FinancialProfileInput(BaseModel):
+    """Input payload for tax calculation and regime comparison."""
+
+    financial_year: str = Field(default="2024-25")
+    assessment_year: str = Field(default="2025-26")
+    age_bracket: Literal["below_60", "60_to_80", "above_80"] = Field(default="below_60")
+    income: IncomeDetails
+    deductions: DeductionDetails = Field(default_factory=DeductionDetails)
+    tds_paid: float = Field(ge=0, default=0, description="TDS already deducted in INR")
+
+
+class RegimeBreakdown(BaseModel):
+    """Computed tax breakdown for a single tax regime."""
+
+    regime: Literal["new", "old"]
+    gross_total_income: float
+    standard_deduction: float
+    hra_exemption: float
+    chapter_vi_a_deductions: float
+    taxable_income: float
+    slab_tax: float
+    rebate_87a: float
+    health_education_cess: float
+    total_tax_liability: float
+    net_tax_payable: float
+    refund_due: float
+
+
+class RegimeComparisonResponse(BaseModel):
+    """Side-by-side comparison of New vs Old tax regimes."""
+
+    financial_year: str
+    assessment_year: str
+    recommended_regime: Literal["new", "old"]
+    estimated_savings: float
+    new_regime: RegimeBreakdown
+    old_regime: RegimeBreakdown
+
+
+class VoiceQueryRequest(BaseModel):
+    """User query sent from the Voice Assistant UI."""
+
+    transcript: str = Field(min_length=1, max_length=2000)
+    profile: FinancialProfileInput | None = None
+
+
+class VoiceQueryResponse(BaseModel):
+    """Assistant response with intent metadata and optional calculation snapshot."""
+
+    intent: str
+    reply: str
+    mode: Literal["deterministic", "llm"] = "deterministic"
+    comparison: RegimeComparisonResponse | None = None
+
+
+class HealthResponse(BaseModel):
+    """Service health status."""
+
+    status: str
+    service: str
+    environment: str

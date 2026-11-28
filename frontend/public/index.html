@@ -1,0 +1,507 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaxVoice AI — Your taxes. Your voice. Your clarity.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0066FF',
+        'accent-soft': '#EEF0FF',
+        'navy-deep': '#0A192F',
+        'success': '#0D7A47',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F5ED',
+        'on-success-container': '#064E2C',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0D1C32',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#162A47',
+        'light-on-primary-container': '#D6E3FF',
+        'light-secondary': '#0050CC',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAE1FF',
+        'light-on-secondary-container': '#001849',
+        'light-tertiary': '#5D4124',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBD',
+        'light-on-tertiary-container': '#2B1701',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0D1C32',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F6FA',
+        'light-surface-container': '#EEF2F7',
+        'light-surface-container-high': '#E4E9F2',
+        'light-surface-container-highest': '#D8E0EC',
+        'light-on-surface': '#0D1C32',
+        'light-surface-variant': '#E1E2EA',
+        'light-on-surface-variant': '#44474D',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0D1C32',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#B9C7E4',
+        'light-shadow': '#0A192F',
+        'light-scrim': '#0A192F',
+        'dark-primary': '#B9C7E4',
+        'dark-on-primary': '#0D1C32',
+        'dark-primary-container': '#0A192F',
+        'dark-on-primary-container': '#D6E3FF',
+        'dark-secondary': '#B3C5FF',
+        'dark-on-secondary': '#002B75',
+        'dark-secondary-container': '#003FA4',
+        'dark-on-secondary-container': '#EEF0FF',
+        'dark-tertiary': '#E7BF99',
+        'dark-on-tertiary': '#432B10',
+        'dark-tertiary-container': '#281400',
+        'dark-on-tertiary-container': '#FFDCBD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111827',
+        'dark-surface-dim': '#0B1120',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#090D16',
+        'dark-surface-container-low': '#151E30',
+        'dark-surface-container': '#1A253A',
+        'dark-surface-container-high': '#22304A',
+        'dark-surface-container-highest': '#2A3B5B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0D1C32',
+        'dark-inverse-primary': '#39475F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      transform-origin: center;
+      animation: wavePulse 1.3s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar { animation: none; transform: scaleY(0.7); }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased selection:bg-accent-soft selection:text-light-secondary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Frosted Glass Top Navigation -->
+    <header class="sticky top-0 z-40 bg-light-surface/85 backdrop-blur-xl border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#" class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-md">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">graphic_eq</span>
+          </span>
+          <div class="flex items-baseline gap-2">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">TaxVoice AI</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-block font-mono text-label-sm px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant">FY 2025-26</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+          <a href="#how-it-works" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">How it works</a>
+          <a href="#privacy" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Privacy &amp; Security</a>
+          <a href="#conversation" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Live Example</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="/dashboard.html" class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full text-label-lg font-body text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Open dashboard</span>
+          </a>
+          <button id="nav-voice-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openVoiceModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-body shadow-sm hover:bg-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Start with voice</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden bg-light-surface border-b border-light-outline-variant/50">
+        <div class="max-w-5xl mx-auto px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28 text-center flex flex-col items-center gap-8">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant/60">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Your taxes. Your voice. Your clarity.</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-5 max-w-3xl">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Tax preparation starts with a conversation.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-2xl">
+              Speak naturally in English or Hindi about your salary, rent, and investments. TaxVoice AI organizes your Form 16, compares Old vs. New Indian tax regimes, and prepares a clear tax summary in minutes.
+            </p>
+          </div>
+
+          <!-- Interactive Animated Voice Waveform Card -->
+          <div class="w-full max-w-2xl bg-light-primary text-light-on-primary rounded-xl p-6 sm:p-8 shadow-lg border border-light-primary-container flex flex-col items-center gap-6">
+            <div class="w-full flex items-center justify-between gap-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+                <span id="hero-wave-status" data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container">Voice assistant ready • Tap to speak</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-primary-container/80">ITR-1 &amp; ITR-2 • FY 2025-26</span>
+            </div>
+
+            <!-- Animated Waveform Bars -->
+            <div id="hero-waveform" class="h-20 w-full flex items-center justify-center gap-1.5 sm:gap-2 px-2" aria-hidden="true">
+              <span class="wave-bar w-1.5 h-8 rounded-full bg-accent/60" style="animation-delay: 0.05s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-accent/80" style="animation-delay: 0.15s"></span>
+              <span class="wave-bar w-1.5 h-16 rounded-full bg-accent" style="animation-delay: 0.25s"></span>
+              <span class="wave-bar w-1.5 h-10 rounded-full bg-light-on-primary/70" style="animation-delay: 0.35s"></span>
+              <span class="wave-bar w-1.5 h-20 rounded-full bg-accent" style="animation-delay: 0.45s"></span>
+              <span class="wave-bar w-1.5 h-14 rounded-full bg-light-on-primary/90" style="animation-delay: 0.55s"></span>
+              <span class="wave-bar w-1.5 h-20 rounded-full bg-accent" style="animation-delay: 0.65s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-accent/80" style="animation-delay: 0.75s"></span>
+              <span class="wave-bar w-1.5 h-16 rounded-full bg-light-on-primary/80" style="animation-delay: 0.85s"></span>
+              <span class="wave-bar w-1.5 h-9 rounded-full bg-accent/70" style="animation-delay: 0.95s"></span>
+              <span class="wave-bar w-1.5 h-14 rounded-full bg-accent" style="animation-delay: 0.2s"></span>
+              <span class="wave-bar w-1.5 h-18 rounded-full bg-light-on-primary/90" style="animation-delay: 0.4s"></span>
+              <span class="wave-bar w-1.5 h-10 rounded-full bg-accent/75" style="animation-delay: 0.6s"></span>
+              <span class="wave-bar w-1.5 h-7 rounded-full bg-accent/60" style="animation-delay: 0.8s"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 w-full">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openVoiceModal()" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-light-secondary text-light-on-secondary font-body shadow-sm hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary active:scale-[0.98] transition-transform transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Start with voice</span>
+              </button>
+
+              <a href="/voice.html" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-light-primary-container text-light-on-primary border border-light-on-primary/15 font-body hover:bg-light-on-primary/10 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Launch voice studio</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works Section -->
+      <section id="how-it-works" class="py-16 lg:py-24 max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="max-w-2xl mb-12 flex flex-col gap-3">
+          <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+            From spoken details to a verified tax summary.
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+            No complex spreadsheets or confusing tax jargon. Three calm steps guided by your voice.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <article class="bg-light-surface border border-light-outline-variant/60 rounded-lg p-7 flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent-soft text-light-secondary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">record_voice_over</span>
+            </span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Speak naturally</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Tell TaxVoice AI about your salary, HRA rent, home loan, or 80C investments in plain language—just like talking to a trusted CA.
+            </p>
+          </article>
+
+          <article class="bg-light-surface border border-light-outline-variant/60 rounded-lg p-7 flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent-soft text-light-secondary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">upload_file</span>
+            </span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Drop Form 16 &amp; proofs</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Upload your Form 16, salary slips, and investment receipts. Review every extracted figure and correct anything by voice or click.
+            </p>
+          </article>
+
+          <article class="bg-light-surface border border-light-outline-variant/60 rounded-lg p-7 flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent-soft text-light-secondary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">balance</span>
+            </span>
+            <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Compare &amp; export</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              See an instant side-by-side comparison of Old vs. New Tax Regime with slab-by-slab explanations and a downloadable PDF summary.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Example Conversation Section -->
+      <section id="conversation" class="py-16 lg:py-24 bg-light-surface border-y border-light-outline-variant/50">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              Ask complex tax questions. Hear plain answers.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              TaxVoice AI understands Indian tax slabs, Section 80C/80D caps, HRA exemptions, and NPS 80CCD(1B) rules—and shows its math clearly.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="selectSamplePrompt(0)" class="px-4 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 text-label-md font-label text-light-on-surface hover:border-light-secondary transition-colors">
+                &#34;Should I pick New or Old Regime?&#34;
+              </button>
+              <button type="button" onclick="selectSamplePrompt(1)" class="px-4 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 text-label-md font-label text-light-on-surface hover:border-light-secondary transition-colors">
+                &#34;How much HRA is exempt?&#34;
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-light-background border border-light-outline-variant/60 rounded-xl p-6 sm:p-8 flex flex-col gap-5 shadow-sm">
+            <div class="flex items-center justify-between border-b border-light-outline-variant/50 pb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Sample Voice Session • Aarav Sharma</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-outline">English (IN)</span>
+            </div>
+
+            <div id="sample-transcript" class="flex flex-col gap-4">
+              <div class="self-end max-w-md bg-light-primary text-light-on-primary rounded-lg rounded-br-sm px-4 py-3">
+                <p data-design-text-token="body-md" class="font-body text-body-md">
+                  &#34;My annual CTC is ₹18.5 lakhs, I pay ₹24,000 rent in Bengaluru, and I have ₹1.5 lakh in PPF and ELSS. Which regime saves me more?&#34;
+                </p>
+              </div>
+
+              <div class="self-start max-w-lg bg-light-surface border border-light-outline-variant/60 rounded-lg rounded-bl-sm p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-2 text-light-secondary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">TaxVoice AI</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+                  Under the <strong class="font-semibold">New Tax Regime</strong> (FY 2025-26), your estimated tax is <span class="font-mono font-semibold tabular-nums">₹2,14,500</span> after the ₹75,000 standard deduction. Under the Old Regime, even with ₹1,50,000 (80C) and ₹1,12,000 HRA exemption, your tax is <span class="font-mono font-semibold tabular-nums">₹2,45,700</span>.
+                </p>
+                <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant/40">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-success">New Regime saves ₹31,200</span>
+                  <a href="/analysis.html" class="text-label-md font-label text-light-secondary hover:underline">View full breakdown →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features & Privacy Section -->
+      <section id="privacy" class="py-16 lg:py-24 max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="bg-light-primary text-light-on-primary rounded-xl p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-4">
+            <span class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-light-on-primary/10 text-light-on-primary-container text-label-md font-label">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+              Privacy by Architecture
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary text-balance">
+              Your financial voice stays yours.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-primary-container text-pretty">
+              Built for FastAPI zero-retention processing. Voice audio is transcribed ephemerally, Form 16 PDFs are encrypted at rest in India, and you can permanently delete any document or session in one click.
+            </p>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-light-primary-container rounded-lg p-5 border border-light-on-primary/10 flex flex-col gap-2">
+              <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">lock</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">AES-256 Encryption</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">End-to-end encrypted document storage and TLS 1.3 voice streams.</p>
+            </div>
+            <div class="bg-light-primary-container rounded-lg p-5 border border-light-on-primary/10 flex flex-col gap-2">
+              <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">delete_forever</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Instant Deletion</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Purge uploaded Form 16s and voice transcripts immediately from Settings.</p>
+            </div>
+            <div class="bg-light-primary-container rounded-lg p-5 border border-light-on-primary/10 flex flex-col gap-2">
+              <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">visibility_off</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">No Model Training</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Your PAN, salary, and tax proofs are never used to train external AI models.</p>
+            </div>
+            <div class="bg-light-primary-container rounded-lg p-5 border border-light-on-primary/10 flex flex-col gap-2">
+              <span class="material-symbols-outlined text-[22px] text-accent" aria-hidden="true">gavel</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Transparent Estimates</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Clear disclaimer labels and editable figures before you file on the IT portal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-light-outline-variant/60 py-10">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">graphic_eq</span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">TaxVoice AI</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">
+            &#34;Your taxes. Your voice. Your clarity.&#34; • AI tax preparation estimate assistant for India.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-body-sm font-body text-light-on-surface-variant">
+          <a href="/dashboard.html" class="hover:text-light-on-surface">Dashboard</a>
+          <a href="/voice.html" class="hover:text-light-on-surface">Voice Assistant</a>
+          <a href="/documents.html" class="hover:text-light-on-surface">Documents</a>
+          <a href="/analysis.html" class="hover:text-light-on-surface">Regime Analysis</a>
+          <a href="/settings.html" class="hover:text-light-on-surface">Privacy &amp; Settings</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Interactive Voice Quick-Start Modal -->
+  <div id="voice-modal" class="hidden fixed inset-0 z-50 bg-light-scrim/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="voice-modal-title">
+    <div class="bg-light-surface border border-light-outline-variant rounded-xl max-w-md w-full p-6 shadow-xl flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <h3 id="voice-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Ready to start by voice</h3>
+        <button type="button" onclick="closeVoiceModal()" aria-label="Close dialog" class="w-9 h-9 rounded-full hover:bg-light-surface-container-low inline-flex items-center justify-center text-light-outline">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+        Choose how you would like to begin your FY 2025-26 tax session. Microphone permission is requested only when you tap Listen.
+      </p>
+      <div class="flex flex-col gap-3">
+        <a href="/voice.html" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-secondary text-light-on-secondary text-label-lg font-body hover:bg-light-primary transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+          <span>Open Voice Assistant</span>
+        </a>
+        <a href="/documents.html" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface text-label-lg font-body hover:bg-light-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+          <span>Upload Form 16 first</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const samplePrompts = [
+      {
+        user: '"My annual CTC is ₹18.5 lakhs, I pay ₹24,000 rent in Bengaluru, and I have ₹1.5 lakh in PPF and ELSS. Which regime saves me more?"',
+        ai: 'Under the <strong class="font-semibold">New Tax Regime</strong> (FY 2025-26), your estimated tax is <span class="font-mono font-semibold tabular-nums">₹2,14,500</span> after the ₹75,000 standard deduction. Under the Old Regime, even with ₹1,50,000 (80C) and ₹1,12,000 HRA exemption, your tax is <span class="font-mono font-semibold tabular-nums">₹2,45,700</span>.',
+        badge: 'New Regime saves ₹31,200'
+      },
+      {
+        user: '"How much HRA exemption can I claim if my basic salary is ₹9,00,000 and I pay ₹24,000 monthly rent in Bengaluru?"',
+        ai: 'In a non-metro city like Bengaluru (40% of Basic = ₹3,60,000), actual rent minus 10% of Basic is <span class="font-mono font-semibold tabular-nums">₹2,88,000 − ₹90,000 = ₹1,98,000</span>. Your eligible HRA exemption under Old Regime is <span class="font-mono font-semibold tabular-nums">₹1,98,000</span> (subject to landlord PAN).',
+        badge: 'HRA Exemption: ₹1,98,000'
+      }
+    ];
+
+    function selectSamplePrompt(idx) {
+      const item = samplePrompts[idx];
+      const container = document.getElementById('sample-transcript');
+      container.innerHTML = `
+        <div class="self-end max-w-md bg-light-primary text-light-on-primary rounded-lg rounded-br-sm px-4 py-3">
+          <p class="font-body text-body-md">${item.user}</p>
+        </div>
+        <div class="self-start max-w-lg bg-light-surface border border-light-outline-variant/60 rounded-lg rounded-bl-sm p-4 flex flex-col gap-3">
+          <div class="flex items-center gap-2 text-light-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+            <span class="font-label text-label-md">TaxVoice AI</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface">${item.ai}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant/40">
+            <span class="font-label text-label-md text-success">${item.badge}</span>
+            <a href="/analysis.html" class="text-label-md font-label text-light-secondary hover:underline">View full breakdown →</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function openVoiceModal() {
+      document.getElementById('voice-modal').classList.remove('hidden');
+    }
+    function closeVoiceModal() {
+      document.getElementById('voice-modal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

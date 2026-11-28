@@ -1,0 +1,51 @@
+{
+  "is_synthetic": true,
+  "documents": [
+    {
+      "id": "doc-form16-demo",
+      "title": "Form 16 (Part A & Part B) — FY 2024-25",
+      "category": "Income",
+      "issuer": "DemoTech Solutions Pvt. Ltd.",
+      "status": "Verified",
+      "extracted_fields": {
+        "gross_salary_inr": 1800000,
+        "tds_deducted_inr": 192000,
+        "tan_masked": "BLRD****1A"
+      }
+    },
+    {
+      "id": "doc-ais-demo",
+      "title": "Annual Information Statement (AIS)",
+      "category": "Tax Credit",
+      "issuer": "Income Tax Portal (Synthetic)",
+      "status": "Verified",
+      "extracted_fields": {
+        "savings_interest_inr": 18500,
+        "fd_interest_inr": 26500,
+        "tds_interest_inr": 2650
+      }
+    },
+    {
+      "id": "doc-80c-demo",
+      "title": "ELSS & PPF Investment Summary",
+      "category": "Deductions",
+      "issuer": "Demo Mutual Fund",
+      "status": "Verified",
+      "extracted_fields": {
+        "section": "80C",
+        "claimed_amount_inr": 150000
+      }
+    },
+    {
+      "id": "doc-80d-demo",
+      "title": "Health Insurance Premium Receipt",
+      "category": "Deductions",
+      "issuer": "DemoCare Health Insurance",
+      "status": "Verified",
+      "extracted_fields": {
+        "section": "80D",
+        "claimed_amount_inr": 25000
+      }
+    }
+  ]
+}

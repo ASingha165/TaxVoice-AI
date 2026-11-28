@@ -1,0 +1,12 @@
+{
+  "name": "taxvoice-ai-frontend",
+  "version": "1.0.0",
+  "description": "Frontend web interface for TaxVoice AI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node -e \"const fs=require('fs'),path=require('path');const files=fs.readdirSync(path.join(__dirname,'public')).filter(f=>f.endsWith('.html'));if(files.length<8){process.exit(1)}console.log('Verified',files.length,'HTML pages for production build');\"",
+    "test": "node -e \"const assert=require('assert'),fs=require('fs'),path=require('path');const pub=path.join(__dirname,'public');const req=['index.html','dashboard.html','voice.html','documents.html','profile.html','analysis.html','report.html','settings.html'];for(const f of req){assert(fs.existsSync(path.join(pub,f)),'Missing '+f)}console.log('Frontend smoke tests passed:',req.length,'pages verified');\""
+  },
+  "license": "MIT"
+}

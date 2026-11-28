@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tax Report — TaxVoice AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0066FF',
+        'accent-soft': '#EEF0FF',
+        'navy-deep': '#0A192F',
+        'success': '#0D7A47',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F5ED',
+        'on-success-container': '#064E2C',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0D1C32',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#162A47',
+        'light-on-primary-container': '#D6E3FF',
+        'light-secondary': '#0050CC',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAE1FF',
+        'light-on-secondary-container': '#001849',
+        'light-tertiary': '#5D4124',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBD',
+        'light-on-tertiary-container': '#2B1701',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0D1C32',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F6FA',
+        'light-surface-container': '#EEF2F7',
+        'light-surface-container-high': '#E4E9F2',
+        'light-surface-container-highest': '#D8E0EC',
+        'light-on-surface': '#0D1C32',
+        'light-surface-variant': '#E1E2EA',
+        'light-on-surface-variant': '#44474D',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0D1C32',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#B9C7E4',
+        'light-shadow': '#0A192F',
+        'light-scrim': '#0A192F',
+        'dark-primary': '#B9C7E4',
+        'dark-on-primary': '#0D1C32',
+        'dark-primary-container': '#0A192F',
+        'dark-on-primary-container': '#D6E3FF',
+        'dark-secondary': '#B3C5FF',
+        'dark-on-secondary': '#002B75',
+        'dark-secondary-container': '#003FA4',
+        'dark-on-secondary-container': '#EEF0FF',
+        'dark-tertiary': '#E7BF99',
+        'dark-on-tertiary': '#432B10',
+        'dark-tertiary-container': '#281400',
+        'dark-on-tertiary-container': '#FFDCBD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1120',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111827',
+        'dark-surface-dim': '#0B1120',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#090D16',
+        'dark-surface-container-low': '#151E30',
+        'dark-surface-container': '#1A253A',
+        'dark-surface-container-high': '#22304A',
+        'dark-surface-container-highest': '#2A3B5B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0D1C32',
+        'dark-inverse-primary': '#39475F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 bg-light-surface border-r border-light-outline-variant/60 flex-col justify-between min-h-[1024px] p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <a href="/index.html" class="flex items-center gap-3 px-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">graphic_eq</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">TaxVoice AI</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-outline">FY 2025-26</span>
+          </div>
+        </a>
+
+        <nav aria-label="Application navigation" class="flex flex-col gap-1">
+          <a href="/dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/voice.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+              <span>Voice Assistant</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+          </a>
+          <a href="/documents.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+            <span>Document Center</span>
+          </a>
+          <a href="/profile.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span>
+            <span>Financial Profile</span>
+          </a>
+          <a href="/analysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span>Tax Analysis</span>
+          </a>
+          <a href="/report.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-accent-soft text-light-secondary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span>Tax Report</span>
+          </a>
+          <a href="/settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-light-outline-variant/60 flex items-center gap-3 px-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">AS</span>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Aarav Sharma</span>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-outline">PAN: ABCDE••••F</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-light-surface/85 backdrop-blur-xl border-b border-light-outline-variant/60 px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Estimated Tax Report</h1>
+        <button type="button" onclick="triggerPdfExport()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary text-light-on-secondary text-label-lg font-body hover:bg-light-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Download PDF</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Clear Estimate & Disclaimer Banner -->
+        <div class="p-4 rounded-xl bg-warning-container text-on-warning-container border border-warning/30 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md">
+            <strong>Estimate &amp; Disclaimer:</strong> This summary is an AI-assisted tax estimate for FY 2025-26 (AY 2026-27) based on your uploaded documents and voice declarations. It is not a filed ITR or formal Chartered Accountant advice.
+          </p>
+        </div>
+
+        <!-- Export Status Feedback -->
+        <div id="pdf-status" class="hidden p-4 rounded-xl bg-success-container text-on-success-container font-label text-label-md flex items-center justify-between">
+          <span>Prepared TaxVoice_Summary_FY25_26.pdf via FastAPI report service.</span>
+          <span class="font-mono text-label-sm">POST /api/v1/reports/pdf • 200 OK</span>
+        </div>
+
+        <!-- Report Document Sheet -->
+        <article class="bg-light-surface border border-light-outline-variant/60 rounded-xl p-8 shadow-sm flex flex-col gap-8">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light-outline-variant/60 pb-6">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary">TAXVOICE AI • ESTIMATED COMPUTATION</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mt-1">Aarav Sharma</h2>
+              <p class="font-mono text-body-sm text-light-outline">PAN: ABCDE****F • FY 2024-25 (AY 2025-26)</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="font-label text-label-sm text-light-outline">Selected Regime</span>
+              <p class="font-title text-title-md text-light-secondary">New Tax Regime (u/s 115BAC)</p>
+            </div>
+          </header>
+
+          <!-- Income Breakdown -->
+          <section class="flex flex-col gap-3">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">1. Income Breakdown</h3>
+            <div class="divide-y divide-light-outline-variant/40 text-body-md">
+              <div class="py-2.5 flex justify-between"><span>Gross Salary (Form 16)</span><span class="font-mono tabular-nums">₹18,00,000</span></div>
+              <div class="py-2.5 flex justify-between"><span>Income from Other Sources (Interest &amp; Dividends)</span><span class="font-mono tabular-nums">₹50,000</span></div>
+              <div class="py-2.5 flex justify-between font-semibold"><span>Gross Total Income</span><span class="font-mono tabular-nums">₹18,50,000</span></div>
+            </div>
+          </section>
+
+          <!-- Eligible Deductions -->
+          <section class="flex flex-col gap-3">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">2. Eligible Deductions (New Regime)</h3>
+            <div class="divide-y divide-light-outline-variant/40 text-body-md">
+              <div class="py-2.5 flex justify-between"><span>Standard Deduction u/s 16(ia)</span><span class="font-mono tabular-nums text-success">− ₹75,000</span></div>
+              <div class="py-2.5 flex justify-between text-light-outline"><span>Section 80C / 80D (Not applicable in New Regime)</span><span class="font-mono tabular-nums">₹0</span></div>
+              <div class="py-2.5 flex justify-between font-semibold"><span>Net Taxable Income</span><span class="font-mono tabular-nums">₹17,75,000</span></div>
+            </div>
+          </section>
+
+          <!-- Tax Calculation -->
+          <section class="flex flex-col gap-3">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">3. Tax Calculation &amp; TDS Reconciliation</h3>
+            <div class="divide-y divide-light-outline-variant/40 text-body-md">
+              <div class="py-2.5 flex justify-between"><span>Income Tax on Slabs</span><span class="font-mono tabular-nums">₹2,06,250</span></div>
+              <div class="py-2.5 flex justify-between"><span>Health &amp; Education Cess (4%)</span><span class="font-mono tabular-nums">₹8,250</span></div>
+              <div class="py-2.5 flex justify-between font-semibold"><span>Total Estimated Tax Liability</span><span class="font-mono tabular-nums">₹2,14,500</span></div>
+              <div class="py-2.5 flex justify-between text-success"><span>Less: TDS Deducted by Employer</span><span class="font-mono tabular-nums">− ₹1,92,000</span></div>
+              <div class="py-3 flex justify-between text-title-md font-semibold text-light-secondary"><span>Net Estimated Tax Payable</span><span class="font-mono tabular-nums">₹22,500</span></div>
+            </div>
+          </section>
+        </article>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function triggerPdfExport() {
+      document.getElementById('pdf-status').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>
