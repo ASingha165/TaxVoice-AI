@@ -1,8 +1,10 @@
 """FastAPI entrypoint for the TaxVoice AI backend."""
 
+from collections import OrderedDict
+from copy import deepcopy
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, FastAPI, File, Header, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
@@ -22,13 +24,14 @@ from app.voice_assistant import process_voice_query
 
 app = FastAPI(
     title=settings.app_name,
-    version="1.1.0",
+    version="1.2.0",
     description="Voice-first Indian Income Tax preparation and regime comparison API.",
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.cors_origins),
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -36,11 +39,27 @@ app.add_middleware(
 
 router = APIRouter(prefix=settings.api_prefix)
 
-# In-memory session state initialized from synthetic demo fixtures (no real PII stored on disk)
-_SESSION_STATE: dict[str, Any] = {
-    "profile": load_demo_profile(),
-    "documents": load_demo_documents()["documents"],
-}
+MAX_SESSIONS = 500
+_SESSIONS: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+
+def _get_session(session_id: Any) -> dict[str, Any]:
+    """Return an isolated in-memory session state initialized from synthetic fixtures."""
+    raw = session_id if isinstance(session_id, str) else "default"
+    sid = raw.strip()[:64] or "default"
+    if sid in _SESSIONS:
+        _SESSIONS.move_to_end(sid)
+        return _SESSIONS[sid]
+
+    if len(_SESSIONS) >= MAX_SESSIONS:
+        _SESSIONS.popitem(last=False)
+
+    state = {
+        "profile": deepcopy(load_demo_profile()),
+        "documents": deepcopy(load_demo_documents()["documents"]),
+    }
+    _SESSIONS[sid] = state
+    return state
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
@@ -54,31 +73,36 @@ def health_check() -> HealthResponse:
 
 
 @router.get("/profile", tags=["Profile"])
-def get_demo_profile() -> dict[str, Any]:
-    """Return the active taxpayer financial profile (starts as synthetic demo)."""
-    return _SESSION_STATE["profile"]
+def get_demo_profile(x_session_id: str | None = Header(default=None)) -> dict[str, Any]:
+    """Return the active taxpayer financial profile for this session."""
+    return _get_session(x_session_id)["profile"]
 
 
 @router.put("/profile", tags=["Profile"])
-def update_profile(payload: FinancialProfileInput) -> dict[str, Any]:
+def update_profile(
+    payload: FinancialProfileInput,
+    x_session_id: str | None = Header(default=None),
+) -> dict[str, Any]:
     """Update the active session financial profile after user confirmation."""
-    current = dict(_SESSION_STATE["profile"])
+    state = _get_session(x_session_id)
+    current = dict(state["profile"])
     current["financial_year"] = payload.financial_year
     current["assessment_year"] = payload.assessment_year
     current["age_bracket"] = payload.age_bracket
     current["income"] = payload.income.model_dump()
     current["deductions"] = payload.deductions.model_dump()
     current["tds_paid"] = payload.tds_paid
-    _SESSION_STATE["profile"] = current
+    state["profile"] = current
     return current
 
 
 @router.post("/profile/reset", tags=["Profile"])
-def reset_profile() -> dict[str, Any]:
+def reset_profile(x_session_id: str | None = Header(default=None)) -> dict[str, Any]:
     """Reset the active session profile and documents to synthetic demo fixtures."""
-    _SESSION_STATE["profile"] = load_demo_profile()
-    _SESSION_STATE["documents"] = load_demo_documents()["documents"]
-    return _SESSION_STATE["profile"]
+    state = _get_session(x_session_id)
+    state["profile"] = deepcopy(load_demo_profile())
+    state["documents"] = deepcopy(load_demo_documents()["documents"])
+    return state["profile"]
 
 
 @router.post("/tax/compare", response_model=RegimeComparisonResponse, tags=["Tax Engine"])
@@ -88,20 +112,26 @@ def compare_tax_regimes(payload: FinancialProfileInput) -> RegimeComparisonRespo
 
 
 @router.post("/voice/query", response_model=VoiceQueryResponse, tags=["Voice Assistant"])
-def query_voice_assistant(payload: VoiceQueryRequest) -> VoiceQueryResponse:
+def query_voice_assistant(
+    payload: VoiceQueryRequest,
+    x_session_id: str | None = Header(default=None),
+) -> VoiceQueryResponse:
     """Process a voice or text tax question and extract financial updates."""
-    active = FinancialProfileInput(**_SESSION_STATE["profile"])
+    active = FinancialProfileInput(**_get_session(x_session_id)["profile"])
     return process_voice_query(payload, active_profile=active)
 
 
 @router.get("/documents", tags=["Documents"])
-def list_demo_documents() -> dict[str, Any]:
+def list_demo_documents(x_session_id: str | None = Header(default=None)) -> dict[str, Any]:
     """Return extracted tax documents for the active session."""
-    return {"is_synthetic": True, "documents": _SESSION_STATE["documents"]}
+    return {"is_synthetic": True, "documents": _get_session(x_session_id)["documents"]}
 
 
 @router.post("/documents/upload", tags=["Documents"])
-async def upload_form16_document(file: UploadFile = File(...)) -> dict[str, Any]:
+async def upload_form16_document(
+    file: UploadFile = File(...),
+    x_session_id: str | None = Header(default=None),
+) -> dict[str, Any]:
     """Upload a Form 16 PDF, extract structured fields via PyMuPDF, and clean up temp files."""
     filename = file.filename or "uploaded.pdf"
     if file.content_type and file.content_type not in (
@@ -119,14 +149,19 @@ async def upload_form16_document(file: UploadFile = File(...)) -> dict[str, Any]
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    _SESSION_STATE["documents"].insert(0, extracted_doc)
+    _get_session(x_session_id)["documents"].insert(0, extracted_doc)
     return extracted_doc
 
 
 @router.put("/documents/{doc_id}/confirm", tags=["Documents"])
-def confirm_document_fields(doc_id: str, payload: DocumentConfirmRequest) -> dict[str, Any]:
+def confirm_document_fields(
+    doc_id: str,
+    payload: DocumentConfirmRequest,
+    x_session_id: str | None = Header(default=None),
+) -> dict[str, Any]:
     """Confirm or correct extracted document fields and optionally update profile."""
-    target = next((d for d in _SESSION_STATE["documents"] if d["id"] == doc_id), None)
+    state = _get_session(x_session_id)
+    target = next((d for d in state["documents"] if d["id"] == doc_id), None)
     if not target:
         raise HTTPException(status_code=404, detail="Document not found.")
 
@@ -143,7 +178,7 @@ def confirm_document_fields(doc_id: str, payload: DocumentConfirmRequest) -> dic
     }
 
     if payload.apply_to_profile:
-        prof = _SESSION_STATE["profile"]
+        prof = state["profile"]
         prof["income"]["gross_salary"] = payload.gross_salary_inr
         if payload.hra_received_inr > 0:
             prof["income"]["hra_received"] = payload.hra_received_inr
@@ -157,9 +192,9 @@ def confirm_document_fields(doc_id: str, payload: DocumentConfirmRequest) -> dic
 
 
 @router.delete("/documents", tags=["Documents"])
-def clear_documents() -> dict[str, Any]:
+def clear_documents(x_session_id: str | None = Header(default=None)) -> dict[str, Any]:
     """Delete all session documents for privacy."""
-    _SESSION_STATE["documents"] = []
+    _get_session(x_session_id)["documents"] = []
     return {"cleared": True, "documents": []}
 
 
@@ -170,9 +205,12 @@ def list_demo_transcripts() -> dict[str, Any]:
 
 
 @router.get("/reports/summary", tags=["Reports"])
-def get_report_summary() -> dict[str, Any]:
-    """Generate a structured tax summary report for the active profile."""
-    profile_data = _SESSION_STATE["profile"]
+def get_report_summary(
+    x_session_id: str | None = Header(default=None),
+    session_id: str | None = Query(default=None),
+) -> dict[str, Any]:
+    """Generate a structured tax summary report for the active session profile."""
+    profile_data = _get_session(x_session_id or session_id)["profile"]
     profile = FinancialProfileInput(**profile_data)
     comparison = compare_regimes(profile)
     return {
@@ -187,9 +225,12 @@ def get_report_summary() -> dict[str, Any]:
 
 
 @router.get("/reports/pdf", tags=["Reports"])
-def download_report_pdf() -> Response:
+def download_report_pdf(
+    x_session_id: str | None = Header(default=None),
+    session_id: str | None = Query(default=None),
+) -> Response:
     """Generate and return a downloadable PDF tax computation report."""
-    summary = get_report_summary()
+    summary = get_report_summary(x_session_id=x_session_id, session_id=session_id)
     pdf_bytes = generate_tax_report_pdf(summary)
     return Response(
         content=pdf_bytes,

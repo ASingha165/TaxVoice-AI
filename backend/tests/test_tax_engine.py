@@ -172,3 +172,16 @@ def test_end_to_end_workflow_and_pdf_generation():
     assert pdf_resp.body.startswith(b"%PDF-")
 
     reset_profile()
+
+
+def test_session_isolation_between_users():
+    update_profile(
+        FinancialProfileInput(
+            income=IncomeDetails(gross_salary=2_500_000, basic_salary=1_250_000),
+        ),
+        x_session_id="session-alpha",
+    )
+    alpha = get_demo_profile(x_session_id="session-alpha")
+    beta = get_demo_profile(x_session_id="session-beta")
+    assert alpha["income"]["gross_salary"] == 2_500_000
+    assert beta["income"]["gross_salary"] == 1_800_000

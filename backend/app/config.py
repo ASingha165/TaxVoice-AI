@@ -28,6 +28,9 @@ class Settings:
         ).split(",")
         if origin.strip()
     )
+    cors_origin_regex: str = os.getenv(
+        "CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app"
+    )
     llm_provider: str = os.getenv("LLM_PROVIDER", "deterministic")
     llm_api_key: str = os.getenv("LLM_API_KEY", "")
     synthetic_data_dir: Path = SYNTHETIC_DATA_DIR

@@ -1,15 +1,29 @@
 /**
  * Shared frontend API client for TaxVoice AI.
- * Connects static UI pages to the FastAPI backend via same-origin proxy (/api/v1).
+ * Sends a per-tab X-Session-Id header for isolated multi-user sessions.
  */
 const TaxVoiceAPI = (() => {
   const baseUrl = window.TAXVOICE_API_BASE || "/api/v1";
 
+  function getSessionId() {
+    let sid = sessionStorage.getItem("taxvoice_session_id");
+    if (!sid) {
+      sid =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `tv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem("taxvoice_session_id", sid);
+    }
+    return sid;
+  }
+
   async function request(path, options = {}) {
     const isFormData = options.body instanceof FormData;
-    const headers = isFormData
-      ? { ...(options.headers || {}) }
-      : { "Content-Type": "application/json", ...(options.headers || {}) };
+    const headers = {
+      "X-Session-Id": getSessionId(),
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(options.headers || {}),
+    };
 
     const response = await fetch(`${baseUrl}${path}`, {
       ...options,
@@ -51,7 +65,8 @@ const TaxVoiceAPI = (() => {
         body: JSON.stringify({ transcript, profile }),
       }),
     getReportSummary: () => request("/reports/summary"),
-    getReportPdfUrl: () => `${baseUrl}/reports/pdf`,
+    getReportPdfUrl: () =>
+      `${baseUrl}/reports/pdf?session_id=${encodeURIComponent(getSessionId())}`,
   };
 })();
 
