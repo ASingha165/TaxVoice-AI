@@ -127,25 +127,111 @@
       });
 
       const micBtn = document.getElementById("browser-mic-btn");
-      if (SpeechRec && micBtn) {
-        recognition = new SpeechRec();
-        recognition.interimResults = false;
-        recognition.onresult = (event) => {
-          const spoken = event.results[0][0].transcript;
-          document.getElementById("voice-text-input").value = spoken;
-          sendTranscript(spoken);
-        };
-        micBtn.onclick = () => {
-          recognition.lang = document.getElementById("voice-lang")?.value || "en-IN";
+      const mainMicBtn = document.getElementById("main-mic-btn");
+      const textInput = document.getElementById("voice-text-input");
+      let recognitionActive = false;
+      let requestPending = false;
+
+      async function submitVoiceInput(value) {
+        const transcript = String(value || "").trim();
+        if (!transcript || requestPending) return;
+        requestPending = true;
+        if (mainMicBtn) mainMicBtn.disabled = true;
+        if (micBtn) micBtn.disabled = true;
+        try {
+          await sendTranscript(transcript);
+        } finally {
+          requestPending = false;
+          if (mainMicBtn) mainMicBtn.disabled = false;
+          if (micBtn) micBtn.disabled = false;
           if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
-          recognition.start();
-        };
-      } else if (micBtn) {
-        micBtn.disabled = true;
-        micBtn.title = "Browser SpeechRecognition not supported; use text input or Wispr Flow dictation.";
+        }
       }
 
-      window.runSuggestedCommand = (cmd) => sendTranscript(cmd);
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.interimResults = false;
+        recognition.continuous = false;
+        recognition.onresult = (event) => {
+          const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+          if (spoken) {
+            if (textInput) textInput.value = spoken;
+            submitVoiceInput(spoken);
+          }
+        };
+        recognition.onerror = (event) => {
+          recognitionActive = false;
+          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
+          const message = event.error === "not-allowed"
+            ? "Microphone permission was denied. Allow microphone access and try again."
+            : event.error === "no-speech"
+              ? "No speech detected. Please try again."
+              : `Speech recognition failed: ${event.error || "unknown error"}.`;
+          const errorBubble = document.createElement("div");
+          errorBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
+          errorBubble.textContent = message;
+          transcriptList.appendChild(errorBubble);
+        };
+        recognition.onend = () => {
+          recognitionActive = false;
+          if (typeof window.setVoiceState === "function" && !requestPending) {
+            window.setVoiceState("listening");
+          }
+        };
+      }
+
+      function startBrowserRecognition() {
+        if (!recognition) {
+          const message = "Live microphone recognition is unavailable in this browser. Use the text box or Wispr Flow, then press Send.";
+          const errorBubble = document.createElement("div");
+          errorBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
+          errorBubble.textContent = message;
+          transcriptList.appendChild(errorBubble);
+          return;
+        }
+        if (recognitionActive || requestPending) return;
+        try {
+          recognition.lang = document.getElementById("voice-lang")?.value || "en-IN";
+          recognitionActive = true;
+          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
+          recognition.start();
+        } catch (error) {
+          recognitionActive = false;
+          const errorBubble = document.createElement("div");
+          errorBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
+          errorBubble.textContent = `Could not start microphone: ${error.message}`;
+          transcriptList.appendChild(errorBubble);
+        }
+      }
+
+      if (micBtn) {
+        if (recognition) {
+          micBtn.onclick = startBrowserRecognition;
+        } else {
+          micBtn.disabled = true;
+          micBtn.title = "Browser SpeechRecognition not supported; use text input or Wispr Flow dictation.";
+        }
+      }
+
+      // The large hero microphone was previously only cycling decorative UI states.
+      // It now submits dictated text or starts actual browser speech recognition.
+      if (mainMicBtn) {
+        mainMicBtn.removeAttribute("onclick");
+        mainMicBtn.setAttribute("aria-label", "Speak or submit dictated tax question");
+        mainMicBtn.title = "Click to speak, or submit text already dictated into the input";
+        mainMicBtn.onclick = () => {
+          const dictatedText = textInput?.value?.trim();
+          if (dictatedText) {
+            const value = dictatedText;
+            textInput.value = "";
+            submitVoiceInput(value);
+          } else {
+            startBrowserRecognition();
+          }
+        };
+      }
+
+      window.runSuggestedCommand = (cmd) => submitVoiceInput(cmd);
     }
   }
 
