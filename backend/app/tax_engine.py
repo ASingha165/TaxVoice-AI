@@ -141,6 +141,9 @@ def compare_regimes(profile: FinancialProfileInput) -> RegimeComparisonResponse:
             f"Unsupported financial year: {profile.financial_year}. "
             f"Supported years: {', '.join(SUPPORTED_FY_MAP)}."
         )
+    expected_ay = SUPPORTED_FY_MAP[profile.financial_year]
+    if profile.assessment_year != expected_ay:
+        raise ValueError(f"FY {profile.financial_year} must map to AY {expected_ay}.")
     new_res = compute_new_regime(profile)
     old_res = compute_old_regime(profile)
     if new_res.total_tax_liability <= old_res.total_tax_liability:
