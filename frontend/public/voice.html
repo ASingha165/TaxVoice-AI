@@ -259,7 +259,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Clear Microphone Permission Indicator -->
           <button type="button" onclick="toggleMicPermission()" id="mic-perm-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container text-label-md font-label">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">mic</span>
-            <span id="mic-perm-text">Mic permission granted</span>
+            <span id="mic-perm-text">Microphone permission not checked</span>
           </button>
         </div>
       </header>
@@ -279,7 +279,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Large Animated Microphone Button -->
           <div class="relative flex items-center justify-center my-4">
             <span id="mic-ring-outer" class="mic-pulse absolute w-36 h-36 rounded-full bg-accent/30"></span>
-            <button id="main-mic-btn" type="button" onclick="cycleVoiceState()" aria-label="Toggle voice assistant listening state" class="relative z-10 w-24 h-24 rounded-full bg-light-secondary text-light-on-secondary shadow-xl hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-on-primary active:scale-95 transition-transform transition-colors flex items-center justify-center">
+            <button id="main-mic-btn" type="button" aria-label="Toggle voice assistant listening state" class="relative z-10 w-24 h-24 rounded-full bg-light-secondary text-light-on-secondary shadow-xl hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-on-primary active:scale-95 transition-transform transition-colors flex items-center justify-center">
               <span id="main-mic-icon" class="material-symbols-outlined text-[40px]" aria-hidden="true">mic</span>
             </button>
           </div>
@@ -301,12 +301,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Tap the microphone to start browser speech recognition, or use Wispr Flow to dictate into the text box and press Send.
           </p>
 
-          <!-- State Demo Controls -->
-          <div class="w-full pt-4 border-t border-light-on-primary/15 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Voice state controls">
-            <button type="button" onclick="setVoiceState(&#39;listening&#39;)" class="px-3 py-1.5 rounded-full bg-light-on-primary/15 hover:bg-light-on-primary/25 text-label-sm font-label">Listening</button>
-            <button type="button" onclick="setVoiceState(&#39;processing&#39;)" class="px-3 py-1.5 rounded-full bg-light-on-primary/15 hover:bg-light-on-primary/25 text-label-sm font-label">Processing</button>
-            <button type="button" onclick="setVoiceState(&#39;speaking&#39;)" class="px-3 py-1.5 rounded-full bg-light-on-primary/15 hover:bg-light-on-primary/25 text-label-sm font-label">Speaking</button>
-          </div>
+          
         </section>
 
         <!-- Right Column: Transcript, Extracted Corrections & Suggested Commands -->
@@ -319,30 +314,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-outline">Session #TV-2026-041</span>
             </div>
 
-            <div id="transcript-list" class="flex flex-col gap-4">
-              <div class="self-end max-w-md bg-light-primary text-light-on-primary rounded-lg rounded-br-sm px-4 py-3">
-                <p data-design-text-token="body-md" class="font-body text-body-md">&#34;I pay ₹24,000 per month rent in Bengaluru and paid ₹25,000 for my health insurance policy.&#34;</p>
-              </div>
-
-              <div class="self-start max-w-lg bg-light-surface-container-low border border-light-outline-variant/50 rounded-lg rounded-bl-sm p-4 flex flex-col gap-3">
-                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
-                  Got it. I updated your financial profile with these extracted values. Tap any figure to correct it:
-                </p>
-                <!-- Correctable Extracted Chips -->
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="openCorrection(&#39;Monthly Rent (HRA)&#39;, &#39;24000&#39;)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface border border-light-outline-variant hover:border-light-secondary text-label-md font-mono text-light-on-surface">
-                    <span>Rent: ₹<span id="val-rent">24,000</span>/mo</span>
-                    <span class="material-symbols-outlined text-[14px] text-light-secondary" aria-hidden="true">edit</span>
-                  </button>
-                  <button type="button" onclick="openCorrection(&#39;Section 80D Health Premium&#39;, &#39;25000&#39;)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface border border-light-outline-variant hover:border-light-secondary text-label-md font-mono text-light-on-surface">
-                    <span>80D: ₹<span id="val-80d">25,000</span></span>
-                    <span class="material-symbols-outlined text-[14px] text-light-secondary" aria-hidden="true">edit</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <div id="transcript-list" class="flex flex-col gap-4" aria-live="polite"></div>
           </div>
-
           <!-- Inline Correction Panel (hidden until user clicks an extracted chip) -->
           <div id="correction-panel" class="hidden bg-accent-soft border border-light-secondary/40 rounded-xl p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between">
@@ -381,7 +354,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     let currentState = 'ready';
-    let micGranted = true;
+    
     let activeField = '';
 
     function setVoiceState(state) {
@@ -391,16 +364,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const ring = document.getElementById('mic-ring-outer');
       const hint = document.getElementById('voice-hint-text');
 
-      if (state === 'listening') {
+      if (state === 'ready' || state === 'error' || state === 'starting') {
+        label.textContent = state === 'ready' ? 'Ready — tap mic to start' : state === 'starting' ? 'Starting microphone…' : 'Voice input needs attention';
+        icon.textContent = 'mic';
+        ring.classList.add('hidden');
+        hint.textContent = 'Use the microphone, or dictate into the text field with Wispr Flow and press Send.';
+      } else if (state === 'listening') {
         label.textContent = 'Listening — microphone active';
         icon.textContent = 'mic';
         ring.classList.remove('hidden');
         hint.textContent = 'Listening for your voice. Mention salary, rent, or deductions.';
       } else if (state === 'processing') {
-        label.textContent = 'Processing audio...';
+        label.textContent = 'Processing question…';
         icon.textContent = 'hourglass_top';
         ring.classList.add('hidden');
-        hint.textContent = 'Transcribing and matching Indian Income Tax rules...';
+        hint.textContent = 'Checking your question against the tax engine…';
       } else {
         label.textContent = 'Speaking response';
         icon.textContent = 'volume_up';
@@ -441,19 +419,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function runSuggestedCommand(cmd) {
-      const list = document.getElementById('transcript-list');
-      list.insertAdjacentHTML('beforeend', `
-        <div class="self-end max-w-md bg-light-primary text-light-on-primary rounded-lg rounded-br-sm px-4 py-3">
-          <p class="font-body text-body-md">"${cmd}"</p>
-        </div>
-        <div class="self-start max-w-lg bg-light-surface-container-low border border-light-outline-variant/50 rounded-lg rounded-bl-sm p-4">
-          <p class="font-body text-body-md text-light-on-surface">
-            Based on your ₹18,50,000 income, the <strong>New Tax Regime</strong> lowers your tax by <span class="font-mono font-semibold">₹31,200</span>. Your Section 80C limit of ₹1,50,000 is already 100% utilized.
-          </p>
-        </div>
-      `);
-      setVoiceState('speaking');
+      document.getElementById('voice-state-label').textContent = 'Voice assistant is not initialized. Reload and try again.';
     }
+    setVoiceState('ready');
   </script>
 
 
