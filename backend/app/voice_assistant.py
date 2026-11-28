@@ -92,6 +92,37 @@ def process_voice_query(
     text = raw_text.lower()
     base_profile = request.profile or active_profile
 
+    # General knowledge is routed before profile extraction or calculation.
+    # Sources reviewed 2026-11-28; no live retrieval or external model required.
+    if re.search(r"\b(?:fy|ay|financial year|assessment year|tax year)\b|\b2026\b", text) and re.search(r"\b(?:change\w*|recent\w*|latest|update\w*|budget|difference|new act|rules)\b", text):
+        return VoiceQueryResponse(
+            intent="tax_year_changes",
+            reply=("Do you mean FY 2025-26 (AY 2026-27), or Tax Year 2026-27? "
+                   "For FY 2025-26, the new-regime nil slab rose to Rs 4 lakh and the resident-individual rebate rose to Rs 60,000 on eligible taxable income up to Rs 12 lakh. "
+                   "From 1 April 2026, the Income-tax Act, 2025 introduces the Tax Year terminology; FY 2025-26 returns remain governed by the 1961 Act. "
+                   "This calculator does not yet support Tax Year 2026-27 computations. "
+                   "Official sources: https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1 and https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act"),
+            follow_up_questions=["Explain FY 2025-26 new tax slabs", "What is the difference between FY and AY?"],
+        )
+    if re.search(r"\b(?:difference|meaning|what is|what are|explain)\b", text) and re.search(r"\b(?:fy|ay|financial year|assessment year|tax year)\b", text) and not re.search(r"\b(?:slabs?|rates?|rebate)\b", text):
+        return VoiceQueryResponse(
+            intent="year_explanation",
+            reply=("FY is the period in which income is earned; AY is the following assessment period under the 1961 Act. For example FY 2025-26 maps to AY 2026-27. "
+                   "From 1 April 2026 the Income-tax Act, 2025 uses Tax Year instead. Source: https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act"),
+        )
+    if re.search(r"\b(?:87a|rebate)\b", text):
+        return VoiceQueryResponse(
+            intent="rebate_explanation",
+            reply=("Section 87A reduces eligible resident individuals' income tax. Under the new regime for FY 2024-25, the threshold is Rs 7 lakh and maximum rebate Rs 25,000; for FY 2025-26 these are Rs 12 lakh and Rs 60,000. "
+                   "Under the old regime the threshold is Rs 5 lakh and cap Rs 12,500. Special-rate income and other eligibility conditions can affect relief. Source: https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1"),
+        )
+    if re.search(r"\b(?:slabs?|tax rates?)\b", text):
+        if re.search(r"2026\s*[-–/]\s*27", text) and not re.search(r"\bay\s*2026", text):
+            return VoiceQueryResponse(intent="year_clarification", reply="Do you mean AY 2026-27 (FY 2025-26) or Tax Year 2026-27? The latter is not yet supported by this calculator.")
+        if re.search(r"2025\s*[-–/]\s*26|\bay\s*2026", text):
+            return VoiceQueryResponse(intent="tax_slabs", reply="FY 2025-26 new regime: up to Rs 4 lakh nil; successive bands up to Rs 8, 12, 16, 20 and 24 lakh at 5%, 10%, 15%, 20% and 25%; above Rs 24 lakh at 30%. These are marginal rates before rebate and cess. Source: https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1")
+        return VoiceQueryResponse(intent="year_clarification", reply="Which financial year and regime do you want the slabs for? I support FY 2024-25 and FY 2025-26 calculations.")
+
     extracted = extract_financial_updates(raw_text)
     if extracted:
         if base_profile is None:
@@ -219,20 +250,8 @@ def process_voice_query(
             comparison=comparison,
         )
 
-    reply = (
-        f"I checked your FY {comparison.financial_year} tax profile. "
-        f"Your recommended option is the {comparison.recommended_regime.title()} Regime "
-        f"with total tax liability of "
-        f"{_format_inr(min(comparison.new_regime.total_tax_liability, comparison.old_regime.total_tax_liability))}. "
-        f"You can tell me your annual salary, rent, or 80C deductions, or ask about Old vs New Regime."
-    )
     return VoiceQueryResponse(
-        intent="general_summary",
-        reply=reply,
-        mode="deterministic",
-        follow_up_questions=[
-            "Try saying: 'My annual salary is 18 lakh'",
-            "Or ask: 'Which tax regime saves me more money?'",
-        ],
-        comparison=comparison,
+        intent="unsupported_question",
+        reply="I couldn't identify a supported tax question from that wording. I can explain supported tax-year rules, rebates, compare regimes, or estimate tax using confirmed salary and deductions. Please rephrase your question or specify the financial year and tax topic.",
+        follow_up_questions=["Explain FY 2025-26 new tax slabs", "What is Section 87A?"],
     )
