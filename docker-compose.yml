@@ -4,8 +4,6 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: taxvoice-backend
-    env_file:
-      - .env
     environment:
       APP_ENV: production
       SYNTHETIC_DATA_DIR: /app/data/synthetic
