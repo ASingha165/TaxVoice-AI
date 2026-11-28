@@ -60,12 +60,14 @@
           aiBubble.querySelector("p").textContent = res.reply;
           transcriptList.appendChild(aiBubble);
 
-          if (typeof window.setVoiceState === "function") window.setVoiceState("speaking");
           if (speechEnabled && window.speechSynthesis) {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(res.reply);
             utter.lang = document.getElementById("voice-lang")?.value || "en-IN";
-            window.speechSynthesis.speak(utter);
+            utter.onstart = () => window.setVoiceState?.("speaking");
+            utter.onend = () => { if (!requestPending && !recognitionActive) window.setVoiceState?.("ready"); };
+            utter.onerror = () => { if (!requestPending && !recognitionActive) window.setVoiceState?.("ready"); };
+            try { window.speechSynthesis.speak(utter); } catch (_) { /* written reply remains available */ }
           }
 
           if (res.requires_confirmation && res.extracted_updates && Object.keys(res.extracted_updates).length) {
@@ -115,8 +117,10 @@
           errBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
           errBubble.textContent = err.message;
           transcriptList.appendChild(errBubble);
-          if (typeof window.setVoiceState === "function") window.setVoiceState("ready");
+          window.setVoiceState?.("error");
+          return false;
         }
+        return true;
       }
 
       form.addEventListener("submit", (e) => {
@@ -124,7 +128,6 @@
         const input = document.getElementById("voice-text-input");
         const val = input.value.trim();
         if (!val || requestPending) return;
-        input.value = "";
         submitVoiceInput(val);
       });
 
@@ -141,19 +144,22 @@
         if (mainMicBtn) mainMicBtn.disabled = true;
         if (micBtn) micBtn.disabled = true;
         try {
-          await sendTranscript(transcript);
+          const ok = await sendTranscript(transcript);
+          if (ok && textInput.value.trim() === transcript) textInput.value = "";
+          if (ok && !window.speechSynthesis?.speaking) window.setVoiceState?.("ready");
         } finally {
           requestPending = false;
           if (mainMicBtn) mainMicBtn.disabled = false;
           if (micBtn) micBtn.disabled = false;
-          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
         }
       }
 
+      let recognitionTimer;
       if (SpeechRec) {
         recognition = new SpeechRec();
         recognition.interimResults = false;
         recognition.continuous = false;
+        recognition.onstart = () => { if (recognitionActive) window.setVoiceState?.("listening"); };
         recognition.onresult = (event) => {
           const spoken = event.results?.[0]?.[0]?.transcript?.trim();
           if (spoken) {
@@ -162,6 +168,7 @@
           }
         };
         recognition.onerror = (event) => {
+          clearTimeout(recognitionTimer);
           recognitionActive = false;
           if (typeof window.setVoiceState === "function") window.setVoiceState("error");
           const message = event.error === "not-allowed"
@@ -175,6 +182,7 @@
           transcriptList.appendChild(errorBubble);
         };
         recognition.onend = () => {
+          clearTimeout(recognitionTimer);
           recognitionActive = false;
           if (typeof window.setVoiceState === "function" && !requestPending) {
             window.setVoiceState("ready");
@@ -195,10 +203,13 @@
         try {
           recognition.lang = document.getElementById("voice-lang")?.value || "en-IN";
           recognitionActive = true;
-          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
+          window.speechSynthesis?.cancel();
+          window.setVoiceState?.("starting");
           recognition.start();
+          recognitionTimer = setTimeout(() => { if (recognitionActive) { recognitionActive = false; recognition.abort(); window.setVoiceState?.("error"); } }, 20000);
         } catch (error) {
           recognitionActive = false;
+          window.setVoiceState?.("error");
           const errorBubble = document.createElement("div");
           errorBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
           errorBubble.textContent = `Could not start microphone: ${error.message}`;
@@ -231,7 +242,6 @@
           const dictatedText = textInput?.value?.trim();
           if (dictatedText) {
             const value = dictatedText;
-            textInput.value = "";
             submitVoiceInput(value);
           } else {
             startBrowserRecognition();
