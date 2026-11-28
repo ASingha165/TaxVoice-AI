@@ -3,7 +3,6 @@
 import re
 from typing import Any
 
-from app.data_loader import load_demo_profile
 from app.models import FinancialProfileInput, VoiceQueryRequest, VoiceQueryResponse
 from app.tax_engine import compare_regimes
 
@@ -91,19 +90,22 @@ def process_voice_query(
     """Classify user tax intent, extract financial updates, and return grounded guidance."""
     raw_text = request.transcript.strip()
     text = raw_text.lower()
-    base_profile = (
-        request.profile
-        or active_profile
-        or FinancialProfileInput(**load_demo_profile())
-    )
+    base_profile = request.profile or active_profile
 
     extracted = extract_financial_updates(raw_text)
     if extracted:
+        if base_profile is None:
+            return VoiceQueryResponse(
+                intent="financial_extraction",
+                reply="I extracted the values shown below, but no verified financial profile is loaded. Please provide your financial year, assessment year, age bracket and residency before I calculate tax.",
+                mode="deterministic",
+                requires_confirmation=True,
+                extracted_updates=extracted,
+                follow_up_questions=["Please provide your financial profile details before calculating."],
+            )
         preview = base_profile.model_copy(deep=True)
         if "gross_salary" in extracted:
             preview.income.gross_salary = extracted["gross_salary"]
-            if preview.income.basic_salary == 0:
-                preview.income.basic_salary = round(extracted["gross_salary"] * 0.5, 2)
         if "rent_paid" in extracted:
             preview.income.rent_paid = extracted["rent_paid"]
         if "section_80c" in extracted:
@@ -134,6 +136,14 @@ def process_voice_query(
             extracted_updates=extracted,
             follow_up_questions=follow_ups,
             comparison=comparison,
+        )
+
+    if base_profile is None:
+        return VoiceQueryResponse(
+            intent="profile_required",
+            reply="I don't have a confirmed financial profile for this session, so I won't invent figures or estimate your tax. Add your financial details or ask a general tax question.",
+            mode="deterministic",
+            follow_up_questions=["Would you like to enter your annual salary, financial year and age bracket?"],
         )
 
     comparison = compare_regimes(base_profile)
