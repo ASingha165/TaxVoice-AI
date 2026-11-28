@@ -66,6 +66,7 @@ def update_profile(
     current["financial_year"] = payload.financial_year
     current["assessment_year"] = payload.assessment_year
     current["age_bracket"] = payload.age_bracket
+    current["is_resident_individual"] = payload.is_resident_individual
     current["income"] = payload.income.model_dump()
     current["deductions"] = payload.deductions.model_dump()
     current["tds_paid"] = payload.tds_paid
@@ -83,7 +84,10 @@ def reset_profile(x_session_id: str | None = Header(default=None)) -> dict[str, 
 @router.post("/tax/compare", response_model=RegimeComparisonResponse, tags=["Tax Engine"])
 def compare_tax_regimes(payload: FinancialProfileInput) -> RegimeComparisonResponse:
     """Compare New vs Old Indian Income Tax regimes for the given profile."""
-    return compare_regimes(payload)
+    try:
+        return compare_regimes(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.post("/voice/query", response_model=VoiceQueryResponse, tags=["Voice Assistant"])
@@ -93,7 +97,10 @@ def query_voice_assistant(
 ) -> VoiceQueryResponse:
     """Process a voice or text tax question and extract financial updates."""
     active = FinancialProfileInput(**get_session_state(x_session_id)["profile"])
-    return process_voice_query(payload, active_profile=active)
+    try:
+        return process_voice_query(payload, active_profile=active)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/documents", tags=["Documents"])
