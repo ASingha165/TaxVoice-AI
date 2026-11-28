@@ -1,11 +1,11 @@
-"""Supervised TF-IDF intent classifier trained on 330+ synthetic utterances.
+"""Supervised TF-IDF intent classifier with centroid blending and topic guards.
 
 No external API, model download, or taxpayer information is required.
 """
 
+from collections import Counter, defaultdict
 import math
 import re
-from collections import Counter
 
 TRAINING: dict[str, list[str]] = {
     "tax_year_changes": [
@@ -31,6 +31,10 @@ TRAINING: dict[str, list[str]] = {
         "any updates to income tax laws",
         "recent changes in tax tax rules",
         "tell me the latest tax changes in india",
+        "have tax rules been revised recently",
+        "budget tax updates for individuals",
+        "recent Indian tax law reforms",
+        "changes in the new tax act 2025",
     ],
     "year_explanation": [
         "what is the difference between FY and AY",
@@ -79,6 +83,8 @@ TRAINING: dict[str, list[str]] = {
         "explain new regime slab rates",
         "what is the nil tax slab limit",
         "tax slab rates for individuals",
+        "how are salary slabs structured",
+        "show income tax brackets and rates",
     ],
     "rebate_explanation": [
         "what is Section 87A",
@@ -199,6 +205,8 @@ TRAINING: dict[str, list[str]] = {
         "does NPS reduce taxable income",
         "nps deduction rules in india",
         "how to claim nps 80ccd",
+        "what is the NPS tax deduction ceiling",
+        "is NPS deduction extra over 80C",
     ],
     "home_loan_deduction": [
         "can I claim HRA and home loan deductions together",
@@ -295,6 +303,10 @@ TRAINING: dict[str, list[str]] = {
         "what happens if my income crosses 12 lakh",
         "simulate investing 50000 more",
         "what if my salary increases",
+        "if salary goes up how much extra tax",
+        "simulate adding 50000 to deductions",
+        "simulate tax if income increases",
+        "how much tax saved if I invest 50k more",
     ],
     "form16_help": [
         "how do I upload my Form 16",
@@ -369,10 +381,17 @@ TRAINING: dict[str, list[str]] = {
 }
 
 
+def _stem(word: str) -> str:
+    if len(word) <= 4:
+        return word
+    return re.sub(r"(?:ing|ed|es|s)$", "", word) or word
+
+
 def _features(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower())
-    bigrams = [f"{a}_{b}" for a, b in zip(words, words[1:])]
-    return set(words + bigrams)
+    raw_words = re.findall(r"[a-z0-9]+", text.lower())
+    stems = [_stem(w) for w in raw_words]
+    bigrams = [f"{a}_{b}" for a, b in zip(stems, stems[1:])]
+    return set(raw_words + stems + bigrams)
 
 
 _documents = [
@@ -395,6 +414,16 @@ def _vector(features: set[str]) -> dict[str, float]:
 
 _model = [(label, _vector(features)) for label, features in _documents]
 
+# Build normalized class centroids for better generalization to unseen phrasings
+_centroid_acc: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+for label, vec in _model:
+    for f, w in vec.items():
+        _centroid_acc[label][f] += w
+_centroids: dict[str, dict[str, float]] = {}
+for label, acc in _centroid_acc.items():
+    norm = math.sqrt(sum(v * v for v in acc.values()))
+    _centroids[label] = {f: v / norm for f, v in acc.items()} if norm else {}
+
 
 def classify_intent_with_score(text: str) -> tuple[str, float, float]:
     """Return (intent_label, top_similarity, margin) or abstain to unsupported_question."""
@@ -402,17 +431,22 @@ def classify_intent_with_score(text: str) -> tuple[str, float, float]:
     if not q:
         return "unsupported_question", 0.0, 0.0
 
-    scores: dict[str, float] = {}
+    max_scores: dict[str, float] = {}
     for label, vector in _model:
         similarity = sum(weight * vector.get(f, 0.0) for f, weight in q.items())
-        scores[label] = max(scores.get(label, 0.0), similarity)
+        max_scores[label] = max(max_scores.get(label, 0.0), similarity)
 
-    ranked = sorted(scores.items(), key=lambda pair: pair[1], reverse=True)
+    blended: dict[str, float] = {}
+    for label, cvec in _centroids.items():
+        csim = sum(weight * cvec.get(f, 0.0) for f, weight in q.items())
+        blended[label] = 0.7 * max_scores.get(label, 0.0) + 0.3 * csim
+
+    ranked = sorted(blended.items(), key=lambda pair: pair[1], reverse=True)
     top_label, top_score = ranked[0]
     second_score = ranked[1][1] if len(ranked) > 1 else 0.0
     margin = top_score - second_score
 
-    if top_score < 0.36 or margin < 0.04:
+    if top_score < 0.28 or margin < 0.025:
         return "unsupported_question", round(top_score, 4), round(margin, 4)
 
     # Topic guards prevent generic words such as "current" or "my" from
@@ -429,7 +463,7 @@ def classify_intent_with_score(text: str) -> tuple[str, float, float]:
         "home_loan_deduction": r"\b(?:home\s*loan|housing\s*loan|24b|24\s*\(?b\)?|emi)\b",
         "tds_and_refund": r"\b(?:tds|refund|owe|payable|balance|due)\b",
         "salary_and_income": r"\b(?:salary|income|standard\s*deduction|gross|taxable|interest)\b",
-        "tax_saving_simulation": r"\b(?:what\s*if|what\s*happens|increase\w*|invest\w*|simulate|another|more|hike|bonus|crosses)\b",
+        "tax_saving_simulation": r"\b(?:what\s*if|what\s*happens|increase\w*|invest\w*|simulate|another|more|hike|bonus|crosses|goes\s*up)\b",
         "form16_help": r"\b(?:form\s*16|form16|26as|ais|pdf|upload|tan|scanned)\b",
         "clarification": r"\b(?:texas)\b",
     }

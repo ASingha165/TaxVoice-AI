@@ -1,6 +1,5 @@
 """Standalone NLP evaluation script for TaxVoice AI intent classifier."""
 
-from collections import defaultdict
 import json
 from pathlib import Path
 import sys
@@ -11,11 +10,11 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.intent_model import TRAINING, classify_intent  # noqa: E402
 from tests.nlp_eval_data import EVAL_DATA  # noqa: E402
+from tests.nlp_holdout_data import HOLDOUT_DATA  # noqa: E402
 
 
-def evaluate() -> dict:
-    train_norm = {u.strip().lower() for utts in TRAINING.values() for u in utts}
-    eval_norm = {u.strip().lower() for utts in EVAL_DATA.values() for u in utts}
+def evaluate_dataset(dataset: dict[str, list[str]], train_norm: set[str]) -> dict:
+    eval_norm = {u.strip().lower() for utts in dataset.values() for u in utts}
     overlap = train_norm & eval_norm
 
     labels = sorted(TRAINING.keys())
@@ -23,7 +22,7 @@ def evaluate() -> dict:
     total = 0
     correct = 0
 
-    for gold, utts in EVAL_DATA.items():
+    for gold, utts in dataset.items():
         for u in utts:
             pred = classify_intent(u)
             confusion[gold][pred] = confusion[gold].get(pred, 0) + 1
@@ -49,7 +48,7 @@ def evaluate() -> dict:
     macro_r = sum(v["recall"] for v in per_class.values()) / len(labels)
     macro_f1 = sum(v["f1"] for v in per_class.values()) / len(labels)
 
-    unsup_total = len(EVAL_DATA["unsupported_question"])
+    unsup_total = len(dataset["unsupported_question"])
     unsup_rejected = confusion["unsupported_question"]["unsupported_question"]
 
     return {
@@ -62,9 +61,24 @@ def evaluate() -> dict:
         "macro_f1": round(macro_f1, 4),
         "unsupported_rejection_rate": round(unsup_rejected / unsup_total, 4),
         "per_class": per_class,
-        "confusion_matrix": confusion,
+    }
+
+
+def evaluate() -> dict:
+    train_norm = {u.strip().lower() for utts in TRAINING.values() for u in utts}
+    return evaluate_dataset(EVAL_DATA, train_norm)
+
+
+def evaluate_all() -> dict:
+    train_norm = {u.strip().lower() for utts in TRAINING.values() for u in utts}
+    eval_norm = {u.strip().lower() for utts in EVAL_DATA.values() for u in utts}
+    holdout_norm = {u.strip().lower() for utts in HOLDOUT_DATA.values() for u in utts}
+    return {
+        "eval_set": evaluate_dataset(EVAL_DATA, train_norm),
+        "holdout_set": evaluate_dataset(HOLDOUT_DATA, train_norm | eval_norm),
+        "eval_holdout_overlap": len(eval_norm & holdout_norm),
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(), indent=2))
+    print(json.dumps(evaluate_all(), indent=2))

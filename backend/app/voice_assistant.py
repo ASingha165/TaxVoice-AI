@@ -84,12 +84,12 @@ def extract_financial_updates(transcript: str) -> dict[str, Any]:
     if other_match:
         updates["other_income"] = _parse_indian_number(other_match.group(1), other_match.group(2))
 
-    sec80c_match = re.search(rf"\b80c\s*(?:deduction\s+)?(?:is|of|:)?\s*{num_pat}", transcript, re.I)
+    sec80c_match = re.search(rf"\b80c\s*(?:deduction\s+)?(?:to|is|of|:)?\s*{num_pat}", transcript, re.I)
     if sec80c_match:
         updates["section_80c"] = _parse_indian_number(sec80c_match.group(1), sec80c_match.group(2))
 
     sec80d_match = re.search(
-        rf"\b(?:80d|health\s+insurance|medical\s+insurance)\s*(?:premium\s+|deduction\s+)?(?:is|of|:)?\s*{num_pat}",
+        rf"\b(?:80d|health\s+insurance|medical\s+insurance)(?:\s+health\s+insurance)?\s*(?:premium\s+|deduction\s+)?(?:to|is|of|:)?\s*{num_pat}",
         transcript,
         re.I,
     )
@@ -268,6 +268,18 @@ def process_voice_query(
 
     intent = classify_intent(text)
 
+    if re.search(r"\b(?:slabs?|tax rates?)\b", text) or re.search(r"\bexplain\s+fy\s+2025[-–]26\b", text):
+        if re.search(r"2026\s*[-–/]\s*27", text) and not re.search(r"\bay\s*2026", text):
+            return VoiceQueryResponse(
+                intent="year_clarification",
+                reply="Do you mean AY 2026-27 (FY 2025-26) or Tax Year 2026-27? The latter is not yet supported by this calculator.",
+            )
+        kb = get_knowledge_entry("tax_slabs")
+        return VoiceQueryResponse(
+            intent="tax_slabs",
+            reply=f"{kb['summary']} Source: {kb['sources'][0]}",
+        )
+
     # Grounded knowledge routes (deterministic, cited, non-hallucinated)
     if intent == "tax_year_changes" or (
         re.search(r"\b(?:fy|ay|financial year|assessment year|tax year|budget)\b|\b2026\b", text)
@@ -295,18 +307,6 @@ def process_voice_query(
         kb = get_knowledge_entry("section_87a")
         return VoiceQueryResponse(
             intent="rebate_explanation",
-            reply=f"{kb['summary']} Source: {kb['sources'][0]}",
-        )
-
-    if intent == "tax_slabs" or re.search(r"\b(?:slabs?|tax rates?)\b", text) or re.search(r"\bexplain\s+fy\s+2025[-–]26\b", text):
-        if re.search(r"2026\s*[-–/]\s*27", text) and not re.search(r"\bay\s*2026", text):
-            return VoiceQueryResponse(
-                intent="year_clarification",
-                reply="Do you mean AY 2026-27 (FY 2025-26) or Tax Year 2026-27? The latter is not yet supported by this calculator.",
-            )
-        kb = get_knowledge_entry("tax_slabs")
-        return VoiceQueryResponse(
-            intent="tax_slabs",
             reply=f"{kb['summary']} Source: {kb['sources'][0]}",
         )
 
