@@ -207,9 +207,9 @@ def test_fy_2025_26_new_regime_slabs_and_87a_rebate():
     )
     result = compare_regimes(profile)
     assert result.new_regime.taxable_income == 1_200_000
-    assert result.new_regime.slab_tax == 80_000
+    assert result.new_regime.slab_tax == 60_000
     assert result.new_regime.rebate_87a == 60_000
-    assert result.new_regime.total_tax_liability == 20_800
+    assert result.new_regime.total_tax_liability == 0
 
 
 def test_fy_2025_26_new_regime_marginal_relief_above_12_lakh():
@@ -220,8 +220,8 @@ def test_fy_2025_26_new_regime_marginal_relief_above_12_lakh():
     )
     result = compare_regimes(profile)
     assert result.new_regime.taxable_income == 1_225_000
-    assert result.new_regime.slab_tax == 62_500
-    assert result.new_regime.rebate_87a == 37_500
+    assert result.new_regime.slab_tax == 63_750
+    assert result.new_regime.rebate_87a == 38_750
     assert result.new_regime.total_tax_liability == 26_000
 
 
