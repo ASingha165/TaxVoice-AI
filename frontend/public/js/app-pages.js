@@ -105,7 +105,7 @@
               btn.type = "button";
               btn.className = "px-3 py-1.5 rounded-full bg-light-surface border border-light-outline-variant text-label-sm font-label hover:border-light-secondary";
               btn.textContent = q;
-              btn.onclick = () => sendTranscript(q);
+              btn.onclick = () => submitVoiceInput(q);
               followUpBox.appendChild(btn);
             });
             followUpBox.classList.remove("hidden");
@@ -115,6 +115,7 @@
           errBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
           errBubble.textContent = err.message;
           transcriptList.appendChild(errBubble);
+          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
         }
       }
 
@@ -123,7 +124,7 @@
         const input = document.getElementById("voice-text-input");
         const val = input.value;
         input.value = "";
-        sendTranscript(val);
+        submitVoiceInput(val);
       });
 
       const micBtn = document.getElementById("browser-mic-btn");
