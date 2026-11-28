@@ -6,9 +6,9 @@ import tempfile
 import uuid
 from typing import Any
 
-import fitz  # PyMuPDF
+import pymupdf  # PyMuPDF
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # 4 MB limit (safely under Vercel 4.5 MB body limit)
 
 
 def mask_pan(pan: str) -> str:
@@ -39,7 +39,7 @@ def _extract_amount_near(text: str, patterns: list[str]) -> float | None:
     return None
 
 
-def _try_ocr_page(page: fitz.Page) -> tuple[str, bool]:
+def _try_ocr_page(page: pymupdf.Page) -> tuple[str, bool]:
     """Attempt OCR on a rendered PDF page when pytesseract and Tesseract exist."""
     try:
         import io
@@ -67,7 +67,7 @@ def extract_form16_from_bytes(file_bytes: bytes, filename: str) -> dict[str, Any
     if len(file_bytes) == 0:
         raise ValueError("Uploaded PDF file is empty.")
     if len(file_bytes) > MAX_UPLOAD_BYTES:
-        raise OverflowError("File exceeds maximum allowed size of 5 MB.")
+        raise OverflowError("File exceeds maximum allowed size of 4 MB.")
 
     tmp_path = ""
     try:
@@ -75,7 +75,7 @@ def extract_form16_from_bytes(file_bytes: bytes, filename: str) -> dict[str, Any
             tmp.write(file_bytes)
             tmp_path = tmp.name
 
-        doc = fitz.open(tmp_path)
+        doc = pymupdf.open(tmp_path)
         pages_text: list[str] = []
         ocr_used = False
         ocr_available = True

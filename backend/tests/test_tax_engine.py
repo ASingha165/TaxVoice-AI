@@ -185,3 +185,15 @@ def test_session_isolation_between_users():
     beta = get_demo_profile(x_session_id="session-beta")
     assert alpha["income"]["gross_salary"] == 2_500_000
     assert beta["income"]["gross_salary"] == 1_800_000
+
+
+def test_vercel_entrypoint_and_upload_limit():
+    import importlib.util
+    from pathlib import Path
+
+    assert MAX_UPLOAD_BYTES == 4 * 1024 * 1024
+    vercel_entry = Path(__file__).resolve().parents[2] / "api" / "index.py"
+    spec = importlib.util.spec_from_file_location("vercel_api_index", vercel_entry)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.app is app

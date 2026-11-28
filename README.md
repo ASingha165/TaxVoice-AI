@@ -81,7 +81,13 @@ npm start
 ```
 Open `http://localhost:3000` in your browser.
 
-### 4. Run with Docker Compose
+### 4. Deploy to Vercel (Single-Project Full Stack)
+TaxVoice AI is configured for single-project deployment on **Vercel** (`vercel.json`, `api/index.py`, `requirements.txt`):
+1. Import `https://github.com/ASingha165/TaxVoice-AI` in the Vercel Dashboard.
+2. Keep Root Directory as `.` (Vercel reads `vercel.json` automatically: `frontend/public` for static UI and `api/index.py` for FastAPI).
+3. *(Optional, recommended for durable multi-user sessions)* Add `KV_REST_API_URL` and `KV_REST_API_TOKEN` (from Vercel KV / Upstash Redis free tier) in Vercel Environment Variables.
+
+### 5. Run with Docker Compose (Local)
 ```bash
 docker compose up --build
 ```
