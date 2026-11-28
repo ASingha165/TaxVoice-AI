@@ -85,11 +85,15 @@
             confirmBox.classList.remove("hidden");
             document.getElementById("confirm-voice-save").onclick = async () => {
               const profile = await window.TaxVoiceAPI.getProfile();
-              if (pendingUpdates.gross_salary != null) profile.income.gross_salary = pendingUpdates.gross_salary;
-              if (pendingUpdates.rent_paid != null) profile.income.rent_paid = pendingUpdates.rent_paid;
-              if (pendingUpdates.section_80c != null) profile.deductions.section_80c = pendingUpdates.section_80c;
-              if (pendingUpdates.section_80d != null) profile.deductions.section_80d = pendingUpdates.section_80d;
-              if (pendingUpdates.tds_paid != null) profile.tds_paid = pendingUpdates.tds_paid;
+              for (const k of ["gross_salary", "basic_salary", "hra_received", "rent_paid", "is_metro", "other_income"]) {
+                if (pendingUpdates[k] != null) profile.income[k] = pendingUpdates[k];
+              }
+              for (const k of ["section_80c", "section_80d", "section_80ccd_1b", "home_loan_interest"]) {
+                if (pendingUpdates[k] != null) profile.deductions[k] = pendingUpdates[k];
+              }
+              for (const k of ["tds_paid", "age_bracket", "is_resident_individual", "financial_year", "assessment_year"]) {
+                if (pendingUpdates[k] != null) profile[k] = pendingUpdates[k];
+              }
               await window.TaxVoiceAPI.updateProfile(profile);
               confirmBox.innerHTML = `<p class="font-label text-label-md text-success">Saved to your Financial Profile.</p>`;
               pendingUpdates = null;
@@ -251,6 +255,23 @@
 
       window.runSuggestedCommand = (cmd) => submitVoiceInput(cmd);
       if (typeof window.setVoiceState === "function") window.setVoiceState("ready");
+
+      // Sync microphone permission badge with actual browser permission state
+      const permText = document.getElementById("mic-perm-text");
+      if (permText && navigator.permissions && navigator.permissions.query) {
+        navigator.permissions
+          .query({ name: "microphone" })
+          .then((status) => {
+            const render = () => {
+              if (status.state === "granted") permText.textContent = "Microphone permission granted";
+              else if (status.state === "denied") permText.textContent = "Microphone permission denied";
+              else permText.textContent = "Microphone permission prompt";
+            };
+            render();
+            status.onchange = render;
+          })
+          .catch(() => {});
+      }
     }
   }
 

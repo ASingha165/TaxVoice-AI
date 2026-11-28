@@ -6,9 +6,9 @@ This file provides instructions for AI coding assistants working in the `TaxVoic
 
 - `api/index.py`: Vercel Python Serverless Function entrypoint exposing the FastAPI `app`.
 - `frontend/`: Static/Node.js web application serving the 8-page TaxVoice AI interface (`frontend/public/`) and Nginx/Docker assets.
-- `backend/`: Python 3.12 FastAPI service (`backend/app/`) implementing the Indian Income Tax calculation engine (`tax_engine.py`), conversational voice assistant (`voice_assistant.py`), PyMuPDF Form 16 parser (`document_parser.py`), ReportLab PDF export (`pdf_report.py`), KV/in-memory session store (`session_store.py`), and REST endpoints (`main.py`).
+- `backend/`: Python 3.12 FastAPI service (`backend/app/`) implementing the Indian Income Tax calculation engine (`tax_engine.py`), supervised TF-IDF intent classifier (`intent_model.py`), grounded tax knowledge base (`tax_knowledge.py`), conversational voice assistant (`voice_assistant.py`), PyMuPDF Form 16 parser (`document_parser.py`), ReportLab PDF export (`pdf_report.py`), KV/in-memory session store (`session_store.py`), and REST endpoints (`main.py`).
 - `data/synthetic/`: Synthetic, non-PII demo fixtures for FY 2024-25.
-- `docs/`: Architecture, API, and Design System documentation.
+- `docs/`: Architecture, API, Design System, Tax Rules (`TAX_RULES.md`), Knowledge Base (`KNOWLEDGE_BASE.md`), NLP Evaluation (`NLP_EVALUATION.md`), and Test Matrix (`TEST_MATRIX.md`) documentation.
 - `vercel.json` & `requirements.txt`: Single-project Vercel deployment configuration (static frontend + Python runtime for `/api/*` and `/health`).
 
 ## Development Rules

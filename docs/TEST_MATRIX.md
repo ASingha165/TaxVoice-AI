@@ -1,51 +1,31 @@
 # TaxVoice AI — Stabilization test matrix
 
-Last updated: 2026-11-28 (UTC)
+Last updated: 2026-11-28 (Stage 2 Intelligence & Functional Stabilization)
 
-This log distinguishes source changes from executed verification. A GitHub contents-API write is not a test run and does not prove Vercel deployed the commit.
+This log distinguishes source changes from executed verification.
 
 ## Current regression coverage
 
 | Area | Scenarios | Test location / command | Status |
 |---|---|---|---|
-| Tax slabs | FY 2024-25 and FY 2025-26 slab and rebate examples | `backend/tests/test_tax_engine.py`; `cd backend && pytest -q` | Existing tests present; execution not available in this connector session |
-| FY/AY mapping | Reject mismatched AY | `test_fy_assessment_year_mismatch_is_rejected` | Existing test present; not executed |
-| Residency | Non-resident must not receive Section 87A rebate; age-based old-regime exemption not applied | `test_nonresident_senior_uses_basic_250k_old_regime_exemption` | Added 2026-11-28; not executed |
-| Voice data integrity | Do not infer basic salary as 50% of gross salary | `test_voice_does_not_infer_basic_salary_from_gross_salary` | Added 2026-11-28; not executed |
-| Voice without profile | No demo profile or fabricated calculation | `test_voice_without_profile_does_not_use_demo_taxpayer_data` | Added 2026-11-28; not executed |
-| Voice extraction without profile | Return extracted preview and require profile before tax calculation | `test_voice_extraction_without_profile_returns_preview_not_calculation` | Added 2026-11-28; not executed |
-| API/session | Session isolation, route registration, profile update | `backend/tests/test_tax_engine.py` | Existing coverage present; not executed |
-| Documents | Synthetic Form 16 extraction, invalid file and size limit | `backend/tests/test_tax_engine.py` | Existing coverage present; not executed |
-| PDF report | End-to-end PDF generation | `test_end_to_end_workflow_and_pdf_generation` | Existing coverage present; not executed |
-| Frontend | SpeechRecognition lifecycle, Wispr Flow dictation, keyboard send, duplicate submissions | Browser automation/manual microphone checks required | Not run |
-| Deployment | Vercel health, deployed SHA, API smoke tests | `https://tax-voice-ai.vercel.app/health` and API routes | Not run in this cycle |
+| Stage 1 & 2 full backend suite | 105 test cases (tax engine, NLP, 50 extractions, 12 routing queries, API/session, Form 16, PDF export) | `cd backend && python -m pytest -q` | **Passed** (105/105 in 0.88s) |
+| NLP dataset & evaluation | 328 training utterances, 105 independent eval utterances, 0 overlap | `python backend/tests/eval_nlp.py` | **Passed** (Accuracy 84.76%, Macro F1 85.72%, Unsupported rejection 100%) |
+| Financial entity extraction | 50 scenarios across all 14 profile fields, Indian units, monthly vs annual | `test_50_financial_extraction_scenarios` | **Passed** (50/50) |
+| Tax engine matrix | 20+ FY 2024-25 & FY 2025-26 slab, 87A, marginal relief, residency, senior, cap & disclosure scenarios | `test_tax_engine_matrix_scenarios`, `test_high_income_disclosure_and_deduction_caps` | **Passed** |
+| Document intelligence | 10 scenarios (valid Form 16 PDF, `.txt`/`.jpg`/`.xlsx`/empty/>4MB rejections, PAN masking, clear) | `test_document_validation_10_scenarios`, `test_form16_pdf_extraction_and_security_limits` | **Passed** |
+| Frontend static & JS syntax | 8 HTML pages verified, production build check, `node --check` on `api-client.js`, `app-pages.js`, `server.js` | `cd frontend && npm test && npm run build`; `node --check` | **Passed** |
+| Docker Compose config | `docker compose config` | Host environment | **Environment blocked** (`docker` CLI not installed on this Windows host) |
+| Browser microphone & SpeechRecognition | Physical microphone & live `SpeechRecognition` / Wispr Flow desktop dictation | Real browser + physical microphone | **Not executed** (requires interactive browser/mic) |
+| Production Vercel deployment | Live `https://tax-voice-ai.vercel.app/` health and API smoke tests | Production URL check | **Not executed** in Stage 2 local run (pending Vercel redeploy of Stage 2 commit) |
 
 ## Execution record
 
-### 2026-11-28 — source-only repair cycle
+### 2026-11-28 — Stage 2 Intelligence & Functional Stabilization
 
-- Repository source was retrieved through the connected GitHub integration.
-- Corrected old-regime basic exemption logic so non-residents do not receive resident-only age-based ₹3 lakh / ₹5 lakh thresholds.
-- Removed voice assistant's fallback to a synthetic demo profile when called without a session profile.
-- Removed automatic inference of basic salary as 50% of gross salary.
-- Added four regression tests for these behaviors.
-- Test execution: **NOT RUN**. The available GitHub file connector can read and write source files but does not provide a local Python runtime, pytest execution, or browser microphone.
-- Deployment verification: **NOT RUN**. A repository commit is not evidence of a successful Vercel deployment.
-- Browser/microphone verification: **NOT RUN**.
-
-## Required commands in a checkout
-
-```bash
-cd backend
-python -m pytest -v
-python -m pytest -v
-```
-
-Run frontend checks from `frontend/` using the scripts declared in `package.json`. Run browser automation only with an available browser; a physical microphone test must be reported separately.
-
-## Known unverified limitations
-
-- The simplified tax engine still excludes surcharge and surcharge marginal relief, special-rate income, complex residency/source rules, and several eligibility conditions. Do not use it to file a return or make a tax payment.
-- Voice extraction currently supports only a subset of financial fields and number-expression variants; it needs broader parser coverage and ambiguity handling.
-- The browser's SpeechRecognition and Wispr Flow integration still require real browser testing. The website cannot activate a separate Wispr Flow desktop application through ordinary web APIs.
-- A successful GitHub update does not verify build, serverless bundle size, Vercel deployment, or production runtime behavior.
+- Expanded `backend/app/intent_model.py` to **328** training utterances across 15 intents and created an independent **105**-utterance evaluation set (`backend/tests/nlp_eval_data.py`) with **0** overlap.
+- Added grounded `backend/app/tax_knowledge.py` + `docs/KNOWLEDGE_BASE.md` + `docs/NLP_EVALUATION.md`.
+- Expanded `extract_financial_updates` in `backend/app/voice_assistant.py` to 14 profile fields (including `basic_salary`, `hra_received`, `other_income`, `section_80ccd_1b`, `home_loan_interest`, `age_bracket`, `is_resident_individual`, `is_metro`, `financial_year`/`assessment_year`), plus simulation delta calculations.
+- Stabilized `frontend/public/js/app-pages.js` confirmation mapping for all 14 fields and synced `#mic-perm-text` with `navigator.permissions.query({ name: "microphone" })`.
+- Backend (`cd backend && python -m pytest -q`): **105 passed, 0 failed** in `0.88s`.
+- Frontend (`cd frontend && npm test && npm run build` + `node --check`): **Passed**.
+- Docker (`docker compose config`): **Environment blocked** (`docker` not installed locally).

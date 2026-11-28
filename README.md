@@ -117,6 +117,10 @@ npm run build
 
 - [System Architecture](docs/ARCHITECTURE.md)
 - [REST API Reference](docs/API.md)
+- [Tax Rules & Scope](docs/TAX_RULES.md)
+- [Tax Knowledge Base](docs/KNOWLEDGE_BASE.md)
+- [NLP Evaluation](docs/NLP_EVALUATION.md)
+- [Test Matrix](docs/TEST_MATRIX.md)
 - [Design System](docs/DESIGN_SYSTEM.md)
 - [Agent Guidelines](AGENTS.md)
 
