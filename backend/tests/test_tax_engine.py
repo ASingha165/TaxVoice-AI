@@ -244,3 +244,51 @@ def test_fy_assessment_year_mismatch_is_rejected():
     )
     with pytest.raises(ValueError, match="must map to AY 2026-27"):
         compare_regimes(profile)
+
+
+def test_nonresident_senior_uses_basic_250k_old_regime_exemption():
+    profile = FinancialProfileInput(
+        age_bracket="above_80",
+        is_resident_individual=False,
+        income=IncomeDetails(gross_salary=550_000, basic_salary=0),
+    )
+    result = compare_regimes(profile)
+    assert result.old_regime.taxable_income == 500_000
+    assert result.old_regime.slab_tax == 12_500
+    assert result.old_regime.rebate_87a == 0
+    assert any("Non-residents use" in item for item in result.disclosures)
+
+
+def test_voice_does_not_infer_basic_salary_from_gross_salary():
+    from app.voice_assistant import process_voice_query
+
+    profile = FinancialProfileInput(
+        income=IncomeDetails(gross_salary=2_000_000, basic_salary=0),
+    )
+    result = process_voice_query(
+        VoiceQueryRequest(transcript="My annual salary is 20 lakh"),
+        active_profile=profile,
+    )
+    assert result.requires_confirmation is True
+    assert result.extracted_updates["gross_salary"] == 2_000_000
+    assert result.comparison.old_regime.hra_exemption == 0
+
+
+def test_voice_without_profile_does_not_use_demo_taxpayer_data():
+    from app.voice_assistant import process_voice_query
+
+    result = process_voice_query(VoiceQueryRequest(transcript="Which regime is better?"))
+    assert result.intent == "profile_required"
+    assert result.comparison is None
+    assert "won't invent figures" in result.reply
+
+
+def test_voice_extraction_without_profile_returns_preview_not_calculation():
+    from app.voice_assistant import process_voice_query
+
+    result = process_voice_query(
+        VoiceQueryRequest(transcript="My annual salary is 18 lakh")
+    )
+    assert result.requires_confirmation is True
+    assert result.extracted_updates["gross_salary"] == 1_800_000
+    assert result.comparison is None
