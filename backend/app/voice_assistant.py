@@ -5,6 +5,7 @@ from typing import Any
 
 from app.models import FinancialProfileInput, VoiceQueryRequest, VoiceQueryResponse
 from app.tax_engine import compare_regimes
+from app.intent_model import classify_intent
 
 
 def _format_inr(amount: float) -> str:
@@ -30,7 +31,7 @@ def extract_financial_updates(transcript: str) -> dict[str, Any]:
     updates: dict[str, Any] = {}
 
     salary_match = re.search(
-        r"(?:salary|ctc|income|earn(?:ing)?)\s*(?:is|of|around|about|:)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|cr|k|thousand)?",
+        r"\b(?:salary|ctc|income|earn(?:ing)?)\s*(?:is|of|around|about|:)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|cr|k|thousand)?",
         transcript,
         flags=re.IGNORECASE,
     )
@@ -40,7 +41,7 @@ def extract_financial_updates(transcript: str) -> dict[str, Any]:
         )
 
     rent_match = re.search(
-        r"rent\s*(?:is|of|paid|:)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(lakhs?|lacs?|k|thousand)?(?:\s*(?:per\s*month|monthly|/mo))?",
+        r"\brent\s*(?:is|of|paid|:)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(lakhs?|lacs?|k|thousand)?(?:\s*(?:per\s*month|monthly|/mo))?",
         transcript,
         flags=re.IGNORECASE,
     )
@@ -91,10 +92,13 @@ def process_voice_query(
     raw_text = request.transcript.strip()
     text = raw_text.lower()
     base_profile = request.profile or active_profile
+    intent = classify_intent(text)
+    if re.search(r"\btexas\b", text):
+        return VoiceQueryResponse(intent="clarification", reply="Did you mean Indian taxes or the US state of Texas? Please confirm before I answer.")
 
     # General knowledge is routed before profile extraction or calculation.
     # Sources reviewed 2026-11-28; no live retrieval or external model required.
-    if re.search(r"\b(?:fy|ay|financial year|assessment year|tax year)\b|\b2026\b", text) and re.search(r"\b(?:change\w*|recent\w*|latest|update\w*|budget|difference|new act|rules)\b", text):
+    if intent == "tax_year_changes" or (re.search(r"\b(?:fy|ay|financial year|assessment year|tax year)\b|\b2026\b", text) and re.search(r"\b(?:change\w*|recent\w*|latest|update\w*|budget|new act|rules)\b", text)):
         return VoiceQueryResponse(
             intent="tax_year_changes",
             reply=("Do you mean FY 2025-26 (AY 2026-27), or Tax Year 2026-27? "
@@ -179,7 +183,7 @@ def process_voice_query(
 
     comparison = compare_regimes(base_profile)
 
-    if any(kw in text for kw in ("regime", "old", "new", "save", "better", "compare")):
+    if intent == "regime_comparison":
         rec_label = "New Regime" if comparison.recommended_regime == "new" else "Old Regime"
         reply = (
             f"For FY {comparison.financial_year}, the {rec_label} is recommended for your profile. "
@@ -198,7 +202,7 @@ def process_voice_query(
             comparison=comparison,
         )
 
-    if any(kw in text for kw in ("hra", "rent", "house rent")):
+    if intent == "hra_calculation":
         hra = comparison.old_regime.hra_exemption
         reply = (
             f"Under Section 10(13A) of the Old Regime, your eligible HRA exemption is "
@@ -213,7 +217,7 @@ def process_voice_query(
             comparison=comparison,
         )
 
-    if any(kw in text for kw in ("80c", "80d", "deduction", "nps", "80ccd")):
+    if intent == "deductions_summary":
         reply = (
             f"Your eligible Chapter VI-A deductions under the Old Regime total "
             f"{_format_inr(comparison.old_regime.chapter_vi_a_deductions)} "
@@ -228,7 +232,7 @@ def process_voice_query(
             comparison=comparison,
         )
 
-    if any(kw in text for kw in ("refund", "tds", "payable", "owe")):
+    if intent == "tds_and_refund":
         rec = (
             comparison.new_regime
             if comparison.recommended_regime == "new"
