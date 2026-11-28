@@ -112,7 +112,7 @@ def compute_old_regime(profile: FinancialProfileInput) -> RegimeBreakdown:
     total_deductions = capped_80c + capped_80d + capped_80ccd_1b + capped_home_loan
     taxable_income = max(0.0, gross_total - std_deduction - hra_exemption - total_deductions)
 
-    basic_exempt = {"below_60": 250_000.0, "60_to_80": 300_000.0, "above_80": 500_000.0}[profile.age_bracket]
+    basic_exempt = ({"below_60": 250_000.0, "60_to_80": 300_000.0, "above_80": 500_000.0}[profile.age_bracket] if profile.is_resident_individual else 250_000.0)
     old_slabs = [
         (basic_exempt, 0.00), (500_000.0, 0.05),
         (1_000_000.0, 0.20), (float("inf"), 0.30),
@@ -153,6 +153,8 @@ def compare_regimes(profile: FinancialProfileInput) -> RegimeComparisonResponse:
         recommended = "old"
         savings = round(new_res.total_tax_liability - old_res.total_tax_liability, 2)
     disclosures = list(BASE_DISCLOSURES)
+    if not profile.is_resident_individual:
+        disclosures.append("Non-residents use the ₹2,50,000 old-regime basic exemption regardless of age in this simplified model.")
     if max(new_res.gross_total_income, old_res.gross_total_income) > 5_000_000:
         disclosures.append("Income exceeds ₹50,00,000; surcharge is not included and actual liability may be higher.")
     return RegimeComparisonResponse(
