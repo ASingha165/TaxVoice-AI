@@ -2,7 +2,23 @@
 
 **Your taxes. Your voice. Your clarity.**
 
-TaxVoice AI is a voice-first, AI-powered Indian Income Tax preparation platform (FY 2024-25 / AY 2025-26) featuring a clean, minimal fintech interface, a deterministic Old vs. New Regime tax engine, and a conversational assistant for ITR-1/ITR-2 workflows.
+TaxVoice AI is a voice-first, AI-powered Indian Income Tax preparation prototype (FY 2024-25 / AY 2025-26 and FY 2025-26 / AY 2026-27) featuring a clean, minimal fintech interface, a deterministic Old vs. New Regime tax engine, Form 16 PDF extraction, and a conversational assistant.
+
+---
+
+### Hackathon Judges — Quick Start
+
+```bash
+git clone https://github.com/ASingha165/TaxVoice-AI.git
+cd TaxVoice-AI
+docker compose up --build
+```
+
+Open `http://localhost:3000`.
+
+No `.env` file or API keys required.
+
+> **Disclaimer & Scope**: TaxVoice AI is an educational prototype using synthetic demo data (`data/synthetic/`). It supports ordinary-rate salaried and interest income for **FY 2024-25** and **FY 2025-26**. It does **not** model capital gains, business/professional income (ITR-3/4), surcharge (>₹50L), or Tax Year 2026-27 computations. Browser `SpeechRecognition` requires a Chromium-based browser with microphone permission; **Wispr Flow** desktop dictation works directly via the standard text input box. Requires Docker & Docker Compose for containerized launch.
 
 ---
 
