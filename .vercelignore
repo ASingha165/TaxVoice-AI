@@ -1,0 +1,28 @@
+# Tests, docs, and local dev artifacts
+backend/tests/
+docs/
+*.md
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+
+# Local databases & uploads
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+.env
+.env.*
+
+# Docker assets (not needed on Vercel)
+docker-compose.yml
+backend/Dockerfile
+frontend/Dockerfile
+frontend/nginx.conf
+frontend/server.js
+
+# Git
+.git/
+.gitignore
