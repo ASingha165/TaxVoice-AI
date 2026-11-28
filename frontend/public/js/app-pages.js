@@ -115,14 +115,15 @@
           errBubble.className = "self-start max-w-lg bg-light-error-container text-light-on-error-container rounded-lg p-3 text-body-sm";
           errBubble.textContent = err.message;
           transcriptList.appendChild(errBubble);
-          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
+          if (typeof window.setVoiceState === "function") window.setVoiceState("ready");
         }
       }
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const input = document.getElementById("voice-text-input");
-        const val = input.value;
+        const val = input.value.trim();
+        if (!val || requestPending) return;
         input.value = "";
         submitVoiceInput(val);
       });
@@ -162,7 +163,7 @@
         };
         recognition.onerror = (event) => {
           recognitionActive = false;
-          if (typeof window.setVoiceState === "function") window.setVoiceState("listening");
+          if (typeof window.setVoiceState === "function") window.setVoiceState("error");
           const message = event.error === "not-allowed"
             ? "Microphone permission was denied. Allow microphone access and try again."
             : event.error === "no-speech"
@@ -176,7 +177,7 @@
         recognition.onend = () => {
           recognitionActive = false;
           if (typeof window.setVoiceState === "function" && !requestPending) {
-            window.setVoiceState("listening");
+            window.setVoiceState("ready");
           }
         };
       }
@@ -221,6 +222,12 @@
         mainMicBtn.setAttribute("aria-label", "Speak or submit dictated tax question");
         mainMicBtn.title = "Click to speak, or submit text already dictated into the input";
         mainMicBtn.onclick = () => {
+          if (recognitionActive && recognition) {
+            try { recognition.stop(); } catch (_) {}
+            recognitionActive = false;
+            if (typeof window.setVoiceState === "function") window.setVoiceState("ready");
+            return;
+          }
           const dictatedText = textInput?.value?.trim();
           if (dictatedText) {
             const value = dictatedText;
@@ -233,6 +240,7 @@
       }
 
       window.runSuggestedCommand = (cmd) => submitVoiceInput(cmd);
+      if (typeof window.setVoiceState === "function") window.setVoiceState("ready");
     }
   }
 
