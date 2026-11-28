@@ -271,9 +271,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="w-full flex items-center justify-between">
             <span id="voice-state-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-secondary text-light-on-secondary text-label-md font-label">
               <span class="w-2 h-2 rounded-full bg-light-on-secondary"></span>
-              <span id="voice-state-label">Listening...</span>
+              <span id="voice-state-label">Ready — tap mic to start</span>
             </span>
-            <span class="font-mono text-label-sm text-light-on-primary-container">POST /api/v1/voice/stream</span>
+            <span class="font-mono text-label-sm text-light-on-primary-container">POST /api/v1/voice/query</span>
           </div>
 
           <!-- Large Animated Microphone Button -->
@@ -298,7 +298,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <p id="voice-hint-text" data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container">
-            Speak naturally in English (India). Tap the mic to switch between Listening, Processing, and Speaking states.
+            Tap the microphone to start browser speech recognition, or use Wispr Flow to dictate into the text box and press Send.
           </p>
 
           <!-- State Demo Controls -->
@@ -380,7 +380,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
-    let currentState = 'listening';
+    let currentState = 'ready';
     let micGranted = true;
     let activeField = '';
 
@@ -392,7 +392,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const hint = document.getElementById('voice-hint-text');
 
       if (state === 'listening') {
-        label.textContent = 'Listening...';
+        label.textContent = 'Listening — microphone active';
         icon.textContent = 'mic';
         ring.classList.remove('hidden');
         hint.textContent = 'Listening for your voice. Mention salary, rent, or deductions.';
@@ -410,22 +410,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function cycleVoiceState() {
-      const order = ['listening', 'processing', 'speaking'];
-      const next = order[(order.indexOf(currentState) + 1) % order.length];
-      setVoiceState(next);
+      // Real microphone and request events control the state; no decorative state cycling.
     }
 
     function toggleMicPermission() {
-      micGranted = !micGranted;
-      const pill = document.getElementById('mic-perm-pill');
       const text = document.getElementById('mic-perm-text');
-      if (micGranted) {
-        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container text-label-md font-label';
-        text.textContent = 'Mic permission granted';
-      } else {
-        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-error-container text-light-on-error-container text-label-md font-label';
-        text.textContent = 'Mic blocked — click to allow';
-      }
+      if (text) text.textContent = 'Use the microphone button to request browser permission.';
     }
 
     function updateLangHint() {
