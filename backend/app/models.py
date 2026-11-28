@@ -30,6 +30,7 @@ class FinancialProfileInput(BaseModel):
     financial_year: str = Field(default="2024-25")
     assessment_year: str = Field(default="2025-26")
     age_bracket: Literal["below_60", "60_to_80", "above_80"] = Field(default="below_60")
+    is_resident_individual: bool = Field(default=True, description="Resident individual for Section 87A rebate eligibility; verify before relying on estimates")
     income: IncomeDetails
     deductions: DeductionDetails = Field(default_factory=DeductionDetails)
     tds_paid: float = Field(ge=0, default=0, description="TDS already deducted in INR")
