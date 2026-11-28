@@ -25,10 +25,25 @@ const TaxVoiceAPI = (() => {
       ...(options.headers || {}),
     };
 
-    const response = await fetch(`${baseUrl}${path}`, {
-      ...options,
-      headers,
-    });
+    // Never leave the UI waiting forever if a serverless request stalls.
+    const controller = new AbortController();
+    const timeoutMs = options.timeoutMs || 15000;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${path}`, {
+        ...options,
+        signal: controller.signal,
+        headers,
+      });
+    } catch (error) {
+      if (error.name === "AbortError") {
+        throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)} seconds. Please try again.`);
+      }
+      throw new Error(`Network error: ${error.message || "Unable to reach TaxVoice AI"}`);
+    } finally {
+      clearTimeout(timeoutId);
+    }
     if (!response.ok) {
       let detail = response.statusText;
       try {
